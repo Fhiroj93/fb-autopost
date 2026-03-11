@@ -284,7 +284,7 @@ const PostFlowForm = () => {
                         <div className="flex flex-col gap-4">
                           <div>
                             {label("Blog Post URL")}
-                            <input className={fieldCls("blogUrl")} placeholder="Paste the full blog URL..." value={blogUrl} onChange={(e) => setBlogUrl(e.target.value)} disabled={loading} />
+                            <input className={fieldCls("blogUrl")} placeholder="Blog URL" value={blogUrl} onChange={(e) => setBlogUrl(e.target.value)} disabled={loading} />
                             <p className="text-xs mt-1.5" style={{ color: "hsl(220, 14%, 50%)" }}>🔍 We'll extract the content automatically</p>
                             {renderError("blogUrl")}
                           </div>
