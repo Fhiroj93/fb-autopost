@@ -310,7 +310,7 @@ const PostFlowForm = () => {
                           </div>
                           <div>
                             {label("Summary Focus", false)}
-                            <textarea className={fieldCls("summaryFocus")} rows={2} placeholder="Any specific angle or key points to highlight?" value={summaryFocus} onChange={(e) => setSummaryFocus(e.target.value)} disabled={loading} />
+                            <textarea className={fieldCls("summaryFocus")} rows={2} placeholder="Key points to highlight" value={summaryFocus} onChange={(e) => setSummaryFocus(e.target.value)} disabled={loading} />
                             {charCounter(summaryFocus, 500)}
                           </div>
                         </div>
