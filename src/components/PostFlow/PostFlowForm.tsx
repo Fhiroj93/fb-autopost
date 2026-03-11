@@ -247,7 +247,7 @@ const PostFlowForm = () => {
                             </div>
                             <div>
                               {label("Post Content")}
-                              <textarea className={fieldCls("content")} rows={4} placeholder="Write your content here..." value={content} onChange={(e) => setContent(e.target.value)} disabled={loading} />
+                              <textarea className={fieldCls("content")} rows={4} placeholder="Post content..." value={content} onChange={(e) => setContent(e.target.value)} disabled={loading} />
                               {charCounter(content, 2200)}
                               {renderError("content")}
                             </div>
