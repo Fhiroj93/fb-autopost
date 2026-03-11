@@ -331,31 +331,6 @@ const PostFlowForm = () => {
                       </div>
                     )}
 
-                    {/* Shared fields */}
-                    {showImageStyle && (
-                      <div>
-                        {sectionLabel("Image Style")}
-                        {label("Image Style")}
-                        <select
-                          className={fieldCls("imageStyle")}
-                          value={imageStyle}
-                          onChange={(e) => setImageStyle(e.target.value as ImageStyle)}
-                          disabled={loading}
-                          style={{ cursor: "pointer" }}
-                        >
-                          {IMAGE_STYLES.map((s) => (
-                            <option key={s.value} value={s.value}>{s.label}</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
-                    <div>
-                      {sectionLabel("Engagement")}
-                      {label("Call to Action", false)}
-                      <input className={fieldCls("cta")} placeholder="e.g. Visit our website, Learn more..." value={callToAction} onChange={(e) => setCta(e.target.value)} disabled={loading} />
-                    </div>
-
                     <div>
                       {sectionLabel("Scheduling")}
                       <ScheduleToggle enabled={scheduleEnabled} onChange={setScheduleEnabled} disabled={loading} />
