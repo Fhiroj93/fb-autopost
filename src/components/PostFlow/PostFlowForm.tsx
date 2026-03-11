@@ -122,8 +122,6 @@ const PostFlowForm = () => {
       postType,
       scheduleType: scheduleEnabled ? "scheduled" : "now",
       scheduledAt,
-      imageStyle,
-      callToAction: callToAction.trim(),
       submittedAt: new Date().toISOString(),
     };
 
