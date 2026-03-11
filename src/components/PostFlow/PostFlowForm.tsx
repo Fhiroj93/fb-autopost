@@ -37,6 +37,7 @@ const PostFlowForm = () => {
   const [content, setContent] = useState("");
   const [mediaType, setMediaType] = useState<MediaType>("text_only");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
   const [blogUrl, setBlogUrl] = useState("");
