@@ -242,7 +242,7 @@ const PostFlowForm = () => {
                           <div className="flex flex-col gap-4">
                             <div>
                               {label("Post Topic")}
-                              <input className={fieldCls("topic")} placeholder="What's this post about?" value={topic} onChange={(e) => setTopic(e.target.value)} disabled={loading} />
+                              <input className={fieldCls("topic")} placeholder="Post topic" value={topic} onChange={(e) => setTopic(e.target.value)} disabled={loading} />
                               {renderError("topic")}
                             </div>
                             <div>
