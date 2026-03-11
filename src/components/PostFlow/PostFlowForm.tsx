@@ -261,7 +261,7 @@ const PostFlowForm = () => {
                             {mediaType === "image_url" && (
                               <motion.div key="img" {...fadeSlide} className="mt-4">
                                 {label("Image URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="https://example.com/image.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
+                                <input className={fieldCls("mediaUrl")} placeholder="Image URL" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
                                 {renderError("mediaUrl")}
                               </motion.div>
                             )}
