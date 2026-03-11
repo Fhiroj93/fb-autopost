@@ -97,7 +97,7 @@ const PostFlowForm = () => {
 
   const resetForm = () => {
     setTopic(""); setContent(""); setMediaType("text_only"); setMediaUrl("");
-    setImageStyle("auto"); setCta(""); setScheduleEnabled(false);
+    setScheduleEnabled(false);
     setScheduledDate(""); setScheduledTime(""); setBlogUrl("");
     setCustomCaption(""); setYoutubeUrl(""); setSummaryFocus("");
     setErrors({});
