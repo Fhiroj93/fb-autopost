@@ -178,7 +178,7 @@ const PostFlowForm = () => {
     <p className="section-label mb-3">{text}</p>
   );
 
-  const showImageStyle = postType !== "manual" || mediaType === "text_only" || mediaType === "image_url";
+  
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
