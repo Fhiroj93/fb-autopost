@@ -290,7 +290,7 @@ const PostFlowForm = () => {
                           </div>
                           <div>
                             {label("Custom Caption Override", false)}
-                            <textarea className={fieldCls("customCaption")} rows={3} placeholder="Leave blank to auto-generate from article" value={customCaption} onChange={(e) => setCustomCaption(e.target.value)} disabled={loading} />
+                            <textarea className={fieldCls("customCaption")} rows={3} placeholder="Custom caption (optional)" value={customCaption} onChange={(e) => setCustomCaption(e.target.value)} disabled={loading} />
                             {charCounter(customCaption, 2200)}
                           </div>
                         </div>
