@@ -7,16 +7,6 @@ const WEBHOOK_URL = "https://n8n.srv971626.hstgr.cloud/webhook/fb_post";
 
 type PostType = "manual" | "blog" | "youtube";
 type MediaType = "text_only" | "image_url" | "video_url";
-type ImageStyle = "auto" | "sports_action" | "news_graphic" | "infographic" | "cinematic" | "minimal";
-
-const IMAGE_STYLES: { label: string; value: ImageStyle }[] = [
-  { label: "Auto (AI decides)", value: "auto" },
-  { label: "Sports Action Shot", value: "sports_action" },
-  { label: "News Graphic", value: "news_graphic" },
-  { label: "Infographic Style", value: "infographic" },
-  { label: "Cinematic Dramatic", value: "cinematic" },
-  { label: "Minimal Clean", value: "minimal" },
-];
 
 const POST_TYPES = [
   { label: "📝 Manual Post", value: "manual" },
