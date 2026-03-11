@@ -352,9 +352,6 @@ const PostFlowForm = () => {
                     </div>
 
                     <div className="pt-2">
-                      <p className="text-xs mb-4" style={{ color: "hsl(220, 14%, 50%)" }}>
-                        📘 Facebook Page: <span className="text-foreground font-medium">Connected Page</span> (read-only)
-                      </p>
                       <motion.button
                         type="button"
                         className="btn-gold"
