@@ -304,7 +304,7 @@ const PostFlowForm = () => {
                         <div className="flex flex-col gap-4">
                           <div>
                             {label("YouTube URL")}
-                            <input className={fieldCls("youtubeUrl")} placeholder="Paste YouTube video link..." value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} disabled={loading} />
+                            <input className={fieldCls("youtubeUrl")} placeholder="YouTube URL" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} disabled={loading} />
                             <p className="text-xs mt-1.5" style={{ color: "hsl(220, 14%, 50%)" }}>🎬 We'll fetch the transcript and summarize automatically</p>
                             {renderError("youtubeUrl")}
                           </div>
