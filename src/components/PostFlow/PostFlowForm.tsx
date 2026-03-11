@@ -7,16 +7,6 @@ const WEBHOOK_URL = "https://n8n.srv971626.hstgr.cloud/webhook/fb_post";
 
 type PostType = "manual" | "blog" | "youtube";
 type MediaType = "text_only" | "image_url" | "video_url";
-type ImageStyle = "auto" | "sports_action" | "news_graphic" | "infographic" | "cinematic" | "minimal";
-
-const IMAGE_STYLES: { label: string; value: ImageStyle }[] = [
-  { label: "Auto (AI decides)", value: "auto" },
-  { label: "Sports Action Shot", value: "sports_action" },
-  { label: "News Graphic", value: "news_graphic" },
-  { label: "Infographic Style", value: "infographic" },
-  { label: "Cinematic Dramatic", value: "cinematic" },
-  { label: "Minimal Clean", value: "minimal" },
-];
 
 const POST_TYPES = [
   { label: "📝 Manual Post", value: "manual" },
@@ -47,8 +37,6 @@ const PostFlowForm = () => {
   const [content, setContent] = useState("");
   const [mediaType, setMediaType] = useState<MediaType>("text_only");
   const [mediaUrl, setMediaUrl] = useState("");
-  const [imageStyle, setImageStyle] = useState<ImageStyle>("auto");
-  const [callToAction, setCta] = useState("");
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
@@ -109,7 +97,7 @@ const PostFlowForm = () => {
 
   const resetForm = () => {
     setTopic(""); setContent(""); setMediaType("text_only"); setMediaUrl("");
-    setImageStyle("auto"); setCta(""); setScheduleEnabled(false);
+    setScheduleEnabled(false);
     setScheduledDate(""); setScheduledTime(""); setBlogUrl("");
     setCustomCaption(""); setYoutubeUrl(""); setSummaryFocus("");
     setErrors({});
@@ -134,8 +122,6 @@ const PostFlowForm = () => {
       postType,
       scheduleType: scheduleEnabled ? "scheduled" : "now",
       scheduledAt,
-      imageStyle,
-      callToAction: callToAction.trim(),
       submittedAt: new Date().toISOString(),
     };
 
@@ -192,7 +178,7 @@ const PostFlowForm = () => {
     <p className="section-label mb-3">{text}</p>
   );
 
-  const showImageStyle = postType !== "manual" || mediaType === "text_only" || mediaType === "image_url";
+  
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
@@ -256,12 +242,12 @@ const PostFlowForm = () => {
                           <div className="flex flex-col gap-4">
                             <div>
                               {label("Post Topic")}
-                              <input className={fieldCls("topic")} placeholder="What's this post about?" value={topic} onChange={(e) => setTopic(e.target.value)} disabled={loading} />
+                              <input className={fieldCls("topic")} placeholder="Post topic" value={topic} onChange={(e) => setTopic(e.target.value)} disabled={loading} />
                               {renderError("topic")}
                             </div>
                             <div>
                               {label("Post Content")}
-                              <textarea className={fieldCls("content")} rows={4} placeholder="Write your content here..." value={content} onChange={(e) => setContent(e.target.value)} disabled={loading} />
+                              <textarea className={fieldCls("content")} rows={4} placeholder="Post content..." value={content} onChange={(e) => setContent(e.target.value)} disabled={loading} />
                               {charCounter(content, 2200)}
                               {renderError("content")}
                             </div>
@@ -275,14 +261,14 @@ const PostFlowForm = () => {
                             {mediaType === "image_url" && (
                               <motion.div key="img" {...fadeSlide} className="mt-4">
                                 {label("Image URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="https://example.com/image.jpg" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
+                                <input className={fieldCls("mediaUrl")} placeholder="Image URL" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
                                 {renderError("mediaUrl")}
                               </motion.div>
                             )}
                             {mediaType === "video_url" && (
                               <motion.div key="vid" {...fadeSlide} className="mt-4">
                                 {label("Video URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="https://example.com/video.mp4" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
+                                <input className={fieldCls("mediaUrl")} placeholder="Video URL" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
                                 {renderError("mediaUrl")}
                               </motion.div>
                             )}
@@ -298,13 +284,13 @@ const PostFlowForm = () => {
                         <div className="flex flex-col gap-4">
                           <div>
                             {label("Blog Post URL")}
-                            <input className={fieldCls("blogUrl")} placeholder="Paste the full blog URL..." value={blogUrl} onChange={(e) => setBlogUrl(e.target.value)} disabled={loading} />
+                            <input className={fieldCls("blogUrl")} placeholder="Blog URL" value={blogUrl} onChange={(e) => setBlogUrl(e.target.value)} disabled={loading} />
                             <p className="text-xs mt-1.5" style={{ color: "hsl(220, 14%, 50%)" }}>🔍 We'll extract the content automatically</p>
                             {renderError("blogUrl")}
                           </div>
                           <div>
                             {label("Custom Caption Override", false)}
-                            <textarea className={fieldCls("customCaption")} rows={3} placeholder="Leave blank to auto-generate from article" value={customCaption} onChange={(e) => setCustomCaption(e.target.value)} disabled={loading} />
+                            <textarea className={fieldCls("customCaption")} rows={3} placeholder="Custom caption (optional)" value={customCaption} onChange={(e) => setCustomCaption(e.target.value)} disabled={loading} />
                             {charCounter(customCaption, 2200)}
                           </div>
                         </div>
@@ -318,43 +304,18 @@ const PostFlowForm = () => {
                         <div className="flex flex-col gap-4">
                           <div>
                             {label("YouTube URL")}
-                            <input className={fieldCls("youtubeUrl")} placeholder="Paste YouTube video link..." value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} disabled={loading} />
+                            <input className={fieldCls("youtubeUrl")} placeholder="YouTube URL" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} disabled={loading} />
                             <p className="text-xs mt-1.5" style={{ color: "hsl(220, 14%, 50%)" }}>🎬 We'll fetch the transcript and summarize automatically</p>
                             {renderError("youtubeUrl")}
                           </div>
                           <div>
                             {label("Summary Focus", false)}
-                            <textarea className={fieldCls("summaryFocus")} rows={2} placeholder="Any specific angle or key points to highlight?" value={summaryFocus} onChange={(e) => setSummaryFocus(e.target.value)} disabled={loading} />
+                            <textarea className={fieldCls("summaryFocus")} rows={2} placeholder="Key points to highlight" value={summaryFocus} onChange={(e) => setSummaryFocus(e.target.value)} disabled={loading} />
                             {charCounter(summaryFocus, 500)}
                           </div>
                         </div>
                       </div>
                     )}
-
-                    {/* Shared fields */}
-                    {showImageStyle && (
-                      <div>
-                        {sectionLabel("Image Style")}
-                        {label("Image Style")}
-                        <select
-                          className={fieldCls("imageStyle")}
-                          value={imageStyle}
-                          onChange={(e) => setImageStyle(e.target.value as ImageStyle)}
-                          disabled={loading}
-                          style={{ cursor: "pointer" }}
-                        >
-                          {IMAGE_STYLES.map((s) => (
-                            <option key={s.value} value={s.value}>{s.label}</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
-                    <div>
-                      {sectionLabel("Engagement")}
-                      {label("Call to Action", false)}
-                      <input className={fieldCls("cta")} placeholder="e.g. Visit our website, Learn more..." value={callToAction} onChange={(e) => setCta(e.target.value)} disabled={loading} />
-                    </div>
 
                     <div>
                       {sectionLabel("Scheduling")}
@@ -377,9 +338,6 @@ const PostFlowForm = () => {
                     </div>
 
                     <div className="pt-2">
-                      <p className="text-xs mb-4" style={{ color: "hsl(220, 14%, 50%)" }}>
-                        📘 Facebook Page: <span className="text-foreground font-medium">Connected Page</span> (read-only)
-                      </p>
                       <motion.button
                         type="button"
                         className="btn-gold"
