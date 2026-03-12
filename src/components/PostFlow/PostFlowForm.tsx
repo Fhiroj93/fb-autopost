@@ -102,6 +102,8 @@ const PostFlowForm = () => {
 
     // YouTube no longer requires URL
 
+    if (selectedAccounts.length === 0) e.accounts = "Select at least one account";
+
     if (scheduleEnabled) {
       if (!scheduledDate || !scheduledTime) {
         e.schedule = "Please select a date and time";
