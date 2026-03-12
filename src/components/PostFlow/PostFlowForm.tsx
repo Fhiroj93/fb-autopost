@@ -115,12 +115,26 @@ const PostFlowForm = () => {
 
   const resetForm = () => {
     setTopic(""); setContent(""); setMediaType("text_only"); setMediaUrl("");
-    setImageInstructions("");
+    setMediaFile(null); setImageInstructions("");
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
-    setSummaryFocus("");
+    setSummaryFocus(""); setExternalLink("");
     setErrors({});
   };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setMediaFile(file);
+    if (file) setMediaUrl("");
+  };
+
+  const fileToBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
 
   const handleSubmit = async () => {
     const validationErrors = validate();
