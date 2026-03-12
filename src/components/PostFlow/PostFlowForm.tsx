@@ -1,7 +1,12 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
+import { format, addMonths, startOfDay } from "date-fns";
+import { CalendarIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SegmentedControl from "./SegmentedControl";
 import ScheduleToggle from "./ScheduleToggle";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 const WEBHOOK_URL = "https://n8n.srv971626.hstgr.cloud/webhook/fb_post";
 
@@ -9,9 +14,9 @@ type PostType = "manual" | "blog" | "youtube";
 type MediaType = "text_only" | "image_url" | "video_url";
 
 const POST_TYPES = [
-  { label: "📝 Manual Post", value: "manual" },
-  { label: "🔗 Blog Post", value: "blog" },
-  { label: "🎬 YouTube Summary", value: "youtube" },
+  { label: "📝 Manual", value: "manual" },
+  { label: "🔗 Blog", value: "blog" },
+  { label: "🎬 YouTube", value: "youtube" },
 ];
 
 const MEDIA_TYPES = [
@@ -19,6 +24,17 @@ const MEDIA_TYPES = [
   { label: "🖼️ Image URL", value: "image_url" },
   { label: "🎥 Video URL", value: "video_url" },
 ];
+
+const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
+  const h = Math.floor(i / 2);
+  const m = i % 2 === 0 ? "00" : "30";
+  const hour12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  const ampm = h < 12 ? "AM" : "PM";
+  return {
+    value: `${String(h).padStart(2, "0")}:${m}`,
+    label: `${hour12}:${m} ${ampm}`,
+  };
+});
 
 const fadeSlide = {
   initial: { opacity: 0, y: 10 },
@@ -37,12 +53,12 @@ const PostFlowForm = () => {
   const [content, setContent] = useState("");
   const [mediaType, setMediaType] = useState<MediaType>("text_only");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [imageInstructions, setImageInstructions] = useState("");
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
-  const [scheduledDate, setScheduledDate] = useState("");
-  const [scheduledTime, setScheduledTime] = useState("");
+  const [scheduledDate, setScheduledDate] = useState<Date | undefined>();
+  const [scheduledTime, setScheduledTime] = useState("09:00");
   const [blogUrl, setBlogUrl] = useState("");
-  const [customCaption, setCustomCaption] = useState("");
-  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [youtubeUrl] = useState("");
   const [summaryFocus, setSummaryFocus] = useState("");
 
   const [loading, setLoading] = useState(false);
@@ -52,6 +68,9 @@ const PostFlowForm = () => {
   const [errors, setErrors] = useState<Errors>({});
 
   const formRef = useRef<HTMLDivElement>(null);
+
+  const today = useMemo(() => startOfDay(new Date()), []);
+  const maxDate = useMemo(() => addMonths(today, 1), [today]);
 
   const validate = useCallback((): Errors => {
     const e: Errors = {};
@@ -71,24 +90,21 @@ const PostFlowForm = () => {
       else if (!/^https?:\/\//i.test(blogUrl.trim())) e.blogUrl = "Must start with http:// or https://";
     }
 
-    if (postType === "youtube") {
-      if (!youtubeUrl.trim()) e.youtubeUrl = "YouTube URL is required";
-      else if (!/^https?:\/\//i.test(youtubeUrl.trim())) e.youtubeUrl = "Must start with http:// or https://";
-      else if (!/youtube\.com|youtu\.be/i.test(youtubeUrl.trim())) e.youtubeUrl = "Must be a valid YouTube URL";
-    }
+    // YouTube no longer requires URL
 
     if (scheduleEnabled) {
       if (!scheduledDate || !scheduledTime) {
         e.schedule = "Please select a date and time";
       } else {
-        const dt = new Date(`${scheduledDate}T${scheduledTime}`);
+        const dateStr = format(scheduledDate, "yyyy-MM-dd");
+        const dt = new Date(`${dateStr}T${scheduledTime}`);
         const minTime = new Date(Date.now() + 30 * 60 * 1000);
         if (dt < minTime) e.schedule = "Must be at least 30 minutes in the future";
       }
     }
 
     return e;
-  }, [postType, topic, content, mediaType, mediaUrl, blogUrl, youtubeUrl, scheduleEnabled, scheduledDate, scheduledTime]);
+  }, [postType, topic, content, mediaType, mediaUrl, blogUrl, scheduleEnabled, scheduledDate, scheduledTime]);
 
   const scrollToError = () => {
     const firstErr = formRef.current?.querySelector(".error-msg");
@@ -97,9 +113,10 @@ const PostFlowForm = () => {
 
   const resetForm = () => {
     setTopic(""); setContent(""); setMediaType("text_only"); setMediaUrl("");
+    setImageInstructions("");
     setScheduleEnabled(false);
-    setScheduledDate(""); setScheduledTime(""); setBlogUrl("");
-    setCustomCaption(""); setYoutubeUrl(""); setSummaryFocus("");
+    setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
+    setSummaryFocus("");
     setErrors({});
   };
 
@@ -115,13 +132,14 @@ const PostFlowForm = () => {
     setErrorBanner("");
 
     const scheduledAt = scheduleEnabled && scheduledDate && scheduledTime
-      ? `${scheduledDate}T${scheduledTime}:00`
+      ? `${format(scheduledDate, "yyyy-MM-dd")}T${scheduledTime}:00`
       : null;
 
     const base = {
       postType,
       scheduleType: scheduleEnabled ? "scheduled" : "now",
       scheduledAt,
+      imageInstructions: imageInstructions.trim(),
       submittedAt: new Date().toISOString(),
     };
 
@@ -130,7 +148,7 @@ const PostFlowForm = () => {
     if (postType === "manual") {
       payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: mediaUrl.trim() };
     } else if (postType === "blog") {
-      payload = { ...base, blogUrl: blogUrl.trim(), customCaption: customCaption.trim() };
+      payload = { ...base, blogUrl: blogUrl.trim() };
     } else {
       payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim() };
     }
@@ -146,7 +164,7 @@ const PostFlowForm = () => {
 
       let msg = "✅ Post queued successfully!";
       if (scheduleEnabled && scheduledDate && scheduledTime) {
-        const dt = new Date(`${scheduledDate}T${scheduledTime}`);
+        const dt = new Date(`${format(scheduledDate, "yyyy-MM-dd")}T${scheduledTime}`);
         msg += ` 📅 Scheduled for ${dt.toLocaleDateString("en-US", { month: "long", day: "numeric" })}, ${dt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
       }
       setSuccessMsg(msg);
@@ -178,7 +196,20 @@ const PostFlowForm = () => {
     <p className="section-label mb-3">{text}</p>
   );
 
-  
+  const renderImageInstructions = () => (
+    <div>
+      {label("Image Instructions", false)}
+      <textarea
+        className={fieldCls("imageInstructions")}
+        rows={2}
+        placeholder="Describe the image style you want..."
+        value={imageInstructions}
+        onChange={(e) => setImageInstructions(e.target.value)}
+        disabled={loading}
+      />
+      {charCounter(imageInstructions, 500)}
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
@@ -186,15 +217,11 @@ const PostFlowForm = () => {
 
       <div className="w-full max-w-2xl relative z-10">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
-            Post<span style={{ color: "hsl(38, 92%, 50%)" }}>Flow</span>
-            <span className="inline-block w-2 h-2 rounded-full ml-1 align-super" style={{ background: "hsl(38, 92%, 50%)" }} />
+        <div className="flex items-center justify-center mb-10">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-foreground">
+            Post<span className="text-primary">Flow</span>
+            <span className="inline-block w-2.5 h-2.5 rounded-full ml-1.5 align-super bg-primary" />
           </h1>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium" style={{ background: "hsla(142, 71%, 45%, 0.1)", color: "hsl(142, 71%, 45%)" }}>
-            <span className="w-2 h-2 rounded-full inline-block" style={{ background: "hsl(142, 71%, 45%)" }} />
-            Connected to n8n ✓
-          </div>
         </div>
 
         {/* Main Card */}
@@ -206,7 +233,7 @@ const PostFlowForm = () => {
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl"
+                  className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center text-4xl"
                   style={{ background: "hsla(142, 71%, 45%, 0.15)" }}
                 >
                   ✅
@@ -219,7 +246,7 @@ const PostFlowForm = () => {
                   <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-lg px-4 py-3 mb-6 text-sm font-medium"
+                    className="rounded-xl px-4 py-3 mb-6 text-sm font-medium"
                     style={{ background: "hsla(0, 72%, 51%, 0.1)", color: "hsl(0, 72%, 60%)", border: "1px solid hsla(0, 72%, 51%, 0.3)" }}
                   >
                     {errorBanner}
@@ -227,7 +254,7 @@ const PostFlowForm = () => {
                 )}
 
                 {/* Type Selector */}
-                <div className="mb-6">
+                <div className="mb-8">
                   {sectionLabel("Post Type")}
                   <SegmentedControl options={POST_TYPES} value={postType} onChange={(v) => setPostType(v as PostType)} disabled={loading} />
                 </div>
@@ -274,6 +301,11 @@ const PostFlowForm = () => {
                             )}
                           </AnimatePresence>
                         </div>
+
+                        <div>
+                          {sectionLabel("Image Generation")}
+                          {renderImageInstructions()}
+                        </div>
                       </>
                     )}
 
@@ -285,13 +317,12 @@ const PostFlowForm = () => {
                           <div>
                             {label("Blog Post URL")}
                             <input className={fieldCls("blogUrl")} placeholder="Blog URL" value={blogUrl} onChange={(e) => setBlogUrl(e.target.value)} disabled={loading} />
-                            <p className="text-xs mt-1.5" style={{ color: "hsl(220, 14%, 50%)" }}>🔍 We'll extract the content automatically</p>
+                            <p className="text-xs mt-1.5 text-muted-foreground">🔍 We'll extract the content automatically</p>
                             {renderError("blogUrl")}
                           </div>
                           <div>
-                            {label("Custom Caption Override", false)}
-                            <textarea className={fieldCls("customCaption")} rows={3} placeholder="Custom caption (optional)" value={customCaption} onChange={(e) => setCustomCaption(e.target.value)} disabled={loading} />
-                            {charCounter(customCaption, 2200)}
+                            {sectionLabel("Image Generation")}
+                            {renderImageInstructions()}
                           </div>
                         </div>
                       </div>
@@ -300,23 +331,22 @@ const PostFlowForm = () => {
                     {/* === YOUTUBE SUMMARY === */}
                     {postType === "youtube" && (
                       <div>
-                        {sectionLabel("YouTube Details")}
+                        {sectionLabel("YouTube Summary")}
                         <div className="flex flex-col gap-4">
-                          <div>
-                            {label("YouTube URL")}
-                            <input className={fieldCls("youtubeUrl")} placeholder="YouTube URL" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} disabled={loading} />
-                            <p className="text-xs mt-1.5" style={{ color: "hsl(220, 14%, 50%)" }}>🎬 We'll fetch the transcript and summarize automatically</p>
-                            {renderError("youtubeUrl")}
-                          </div>
                           <div>
                             {label("Summary Focus", false)}
                             <textarea className={fieldCls("summaryFocus")} rows={2} placeholder="Key points to highlight" value={summaryFocus} onChange={(e) => setSummaryFocus(e.target.value)} disabled={loading} />
                             {charCounter(summaryFocus, 500)}
                           </div>
+                          <div>
+                            {sectionLabel("Image Generation")}
+                            {renderImageInstructions()}
+                          </div>
                         </div>
                       </div>
                     )}
 
+                    {/* === SCHEDULING === */}
                     <div>
                       {sectionLabel("Scheduling")}
                       <ScheduleToggle enabled={scheduleEnabled} onChange={setScheduleEnabled} disabled={loading} />
@@ -325,11 +355,45 @@ const PostFlowForm = () => {
                           <motion.div {...fadeSlide} className="mt-4 flex gap-3">
                             <div className="flex-1">
                               {label("Date")}
-                              <input type="date" className={fieldCls("schedule")} value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} disabled={loading} />
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <button
+                                    type="button"
+                                    className={cn(
+                                      "input-field flex items-center gap-2 text-left w-full",
+                                      !scheduledDate && "text-muted-foreground",
+                                      errors.schedule && "invalid"
+                                    )}
+                                    disabled={loading}
+                                  >
+                                    <CalendarIcon className="h-4 w-4 opacity-60" />
+                                    {scheduledDate ? format(scheduledDate, "MMM d, yyyy") : "Pick a date"}
+                                  </button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0 bg-card border-border/20" align="start">
+                                  <Calendar
+                                    mode="single"
+                                    selected={scheduledDate}
+                                    onSelect={setScheduledDate}
+                                    disabled={(date) => date < today || date > maxDate}
+                                    initialFocus
+                                    className={cn("p-3 pointer-events-auto")}
+                                  />
+                                </PopoverContent>
+                              </Popover>
                             </div>
                             <div className="flex-1">
                               {label("Time")}
-                              <input type="time" className={fieldCls("schedule")} value={scheduledTime} onChange={(e) => setScheduledTime(e.target.value)} disabled={loading} />
+                              <select
+                                className={cn("input-field w-full", errors.schedule && "invalid")}
+                                value={scheduledTime}
+                                onChange={(e) => setScheduledTime(e.target.value)}
+                                disabled={loading}
+                              >
+                                {TIME_OPTIONS.map((t) => (
+                                  <option key={t.value} value={t.value}>{t.label}</option>
+                                ))}
+                              </select>
                             </div>
                           </motion.div>
                         )}
@@ -337,6 +401,7 @@ const PostFlowForm = () => {
                       {renderError("schedule")}
                     </div>
 
+                    {/* === SUBMIT === */}
                     <div className="pt-2">
                       <motion.button
                         type="button"
@@ -350,7 +415,7 @@ const PostFlowForm = () => {
                           {loading ? (
                             <motion.span key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center justify-center gap-2">
                               <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
-                              Sending to n8n...
+                              Sending...
                             </motion.span>
                           ) : (
                             <motion.span key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
