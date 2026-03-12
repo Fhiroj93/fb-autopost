@@ -163,6 +163,7 @@ const PostFlowForm = () => {
 
     const base = {
       postType,
+      accounts: selectedAccounts,
       scheduleType: scheduleEnabled ? "scheduled" : "now",
       scheduledAt,
       imageInstructions: imageInstructions.trim(),
