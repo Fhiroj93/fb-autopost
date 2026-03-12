@@ -113,6 +113,20 @@
   opacity: 0.5;
 }
 
+select.input-field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+select.input-field option {
+  background: hsl(222, 30%, 14%);
+  color: hsl(210, 40%, 98%);
+}
+
 .btn-gold {
   @apply w-full py-3 px-6 rounded-lg font-bold text-sm relative overflow-hidden;
   background: linear-gradient(135deg, hsl(45, 93%, 58%), hsl(25, 95%, 53%));
