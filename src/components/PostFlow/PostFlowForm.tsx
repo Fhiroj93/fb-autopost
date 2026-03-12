@@ -377,6 +377,10 @@ const PostFlowForm = () => {
                             {charCounter(summaryFocus, 500)}
                           </div>
                           <div>
+                            {label("External Link", false)}
+                            <input className={fieldCls("externalLink")} placeholder="External link" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} disabled={loading} />
+                          </div>
+                          <div>
                             {sectionLabel("Image Generation")}
                             {renderImageInstructions()}
                           </div>
