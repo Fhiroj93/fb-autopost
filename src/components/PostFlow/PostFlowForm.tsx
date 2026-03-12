@@ -338,10 +338,12 @@ const PostFlowForm = () => {
                           </AnimatePresence>
                         </div>
 
-                        <div>
-                          {sectionLabel("Image Generation")}
-                          {renderImageInstructions()}
-                        </div>
+                        {mediaType === "text_only" && (
+                          <div>
+                            {sectionLabel("Image Generation")}
+                            {renderImageInstructions()}
+                          </div>
+                        )}
                       </>
                     )}
 
