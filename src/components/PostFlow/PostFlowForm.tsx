@@ -69,6 +69,7 @@ const PostFlowForm = () => {
   const [youtubeUrl] = useState("");
   const [summaryFocus, setSummaryFocus] = useState("");
   const [externalLink, setExternalLink] = useState("");
+  const [selectedAccounts, setSelectedAccounts] = useState<SocialAccount[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
