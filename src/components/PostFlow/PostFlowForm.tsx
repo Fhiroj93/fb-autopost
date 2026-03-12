@@ -162,11 +162,15 @@ const PostFlowForm = () => {
     let payload: Record<string, unknown> = base;
 
     if (postType === "manual") {
-      payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: mediaUrl.trim() };
+      let finalMediaUrl = mediaUrl.trim();
+      if (mediaFile && !finalMediaUrl) {
+        finalMediaUrl = await fileToBase64(mediaFile);
+      }
+      payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl };
     } else if (postType === "blog") {
       payload = { ...base, blogUrl: blogUrl.trim() };
     } else {
-      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim() };
+      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), externalLink: externalLink.trim() };
     }
 
     try {
