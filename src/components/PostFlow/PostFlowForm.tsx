@@ -53,6 +53,7 @@ const PostFlowForm = () => {
   const [content, setContent] = useState("");
   const [mediaType, setMediaType] = useState<MediaType>("text_only");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [imageInstructions, setImageInstructions] = useState("");
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledDate, setScheduledDate] = useState<Date | undefined>();
@@ -60,6 +61,7 @@ const PostFlowForm = () => {
   const [blogUrl, setBlogUrl] = useState("");
   const [youtubeUrl] = useState("");
   const [summaryFocus, setSummaryFocus] = useState("");
+  const [externalLink, setExternalLink] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -113,12 +115,26 @@ const PostFlowForm = () => {
 
   const resetForm = () => {
     setTopic(""); setContent(""); setMediaType("text_only"); setMediaUrl("");
-    setImageInstructions("");
+    setMediaFile(null); setImageInstructions("");
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
-    setSummaryFocus("");
+    setSummaryFocus(""); setExternalLink("");
     setErrors({});
   };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setMediaFile(file);
+    if (file) setMediaUrl("");
+  };
+
+  const fileToBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
 
   const handleSubmit = async () => {
     const validationErrors = validate();
@@ -146,11 +162,15 @@ const PostFlowForm = () => {
     let payload: Record<string, unknown> = base;
 
     if (postType === "manual") {
-      payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: mediaUrl.trim() };
+      let finalMediaUrl = mediaUrl.trim();
+      if (mediaFile && !finalMediaUrl) {
+        finalMediaUrl = await fileToBase64(mediaFile);
+      }
+      payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl };
     } else if (postType === "blog") {
       payload = { ...base, blogUrl: blogUrl.trim() };
     } else {
-      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim() };
+      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), externalLink: externalLink.trim() };
     }
 
     try {
@@ -286,26 +306,44 @@ const PostFlowForm = () => {
                           <SegmentedControl options={MEDIA_TYPES} value={mediaType} onChange={(v) => setMediaType(v as MediaType)} disabled={loading} />
                           <AnimatePresence mode="wait">
                             {mediaType === "image_url" && (
-                              <motion.div key="img" {...fadeSlide} className="mt-4">
+                              <motion.div key="img" {...fadeSlide} className="mt-4 flex flex-col gap-3">
                                 {label("Image URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="Image URL" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
+                                <input className={fieldCls("mediaUrl")} placeholder="Image URL" value={mediaUrl} onChange={(e) => { setMediaUrl(e.target.value); if (e.target.value) setMediaFile(null); }} disabled={loading} />
+                                <div className="flex items-center gap-3">
+                                  <span className="text-xs" style={{ color: "hsl(220, 14%, 50%)" }}>or</span>
+                                  <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
+                                    📁 Upload Image
+                                    <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} disabled={loading} />
+                                  </label>
+                                  {mediaFile && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{mediaFile.name}</span>}
+                                </div>
                                 {renderError("mediaUrl")}
                               </motion.div>
                             )}
                             {mediaType === "video_url" && (
-                              <motion.div key="vid" {...fadeSlide} className="mt-4">
+                              <motion.div key="vid" {...fadeSlide} className="mt-4 flex flex-col gap-3">
                                 {label("Video URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="Video URL" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
+                                <input className={fieldCls("mediaUrl")} placeholder="Video URL" value={mediaUrl} onChange={(e) => { setMediaUrl(e.target.value); if (e.target.value) setMediaFile(null); }} disabled={loading} />
+                                <div className="flex items-center gap-3">
+                                  <span className="text-xs" style={{ color: "hsl(220, 14%, 50%)" }}>or</span>
+                                  <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
+                                    📁 Upload Video
+                                    <input type="file" accept="video/*" className="hidden" onChange={handleFileChange} disabled={loading} />
+                                  </label>
+                                  {mediaFile && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{mediaFile.name}</span>}
+                                </div>
                                 {renderError("mediaUrl")}
                               </motion.div>
                             )}
                           </AnimatePresence>
                         </div>
 
-                        <div>
-                          {sectionLabel("Image Generation")}
-                          {renderImageInstructions()}
-                        </div>
+                        {mediaType === "text_only" && (
+                          <div>
+                            {sectionLabel("Image Generation")}
+                            {renderImageInstructions()}
+                          </div>
+                        )}
                       </>
                     )}
 
@@ -337,6 +375,10 @@ const PostFlowForm = () => {
                             {label("Summary Focus", false)}
                             <textarea className={fieldCls("summaryFocus")} rows={2} placeholder="Key points to highlight" value={summaryFocus} onChange={(e) => setSummaryFocus(e.target.value)} disabled={loading} />
                             {charCounter(summaryFocus, 500)}
+                          </div>
+                          <div>
+                            {label("External Link", false)}
+                            <input className={fieldCls("externalLink")} placeholder="External link" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} disabled={loading} />
                           </div>
                           <div>
                             {sectionLabel("Image Generation")}
