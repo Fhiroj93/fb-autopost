@@ -306,16 +306,32 @@ const PostFlowForm = () => {
                           <SegmentedControl options={MEDIA_TYPES} value={mediaType} onChange={(v) => setMediaType(v as MediaType)} disabled={loading} />
                           <AnimatePresence mode="wait">
                             {mediaType === "image_url" && (
-                              <motion.div key="img" {...fadeSlide} className="mt-4">
+                              <motion.div key="img" {...fadeSlide} className="mt-4 flex flex-col gap-3">
                                 {label("Image URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="Image URL" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
+                                <input className={fieldCls("mediaUrl")} placeholder="Image URL" value={mediaUrl} onChange={(e) => { setMediaUrl(e.target.value); if (e.target.value) setMediaFile(null); }} disabled={loading} />
+                                <div className="flex items-center gap-3">
+                                  <span className="text-xs" style={{ color: "hsl(220, 14%, 50%)" }}>or</span>
+                                  <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
+                                    📁 Upload Image
+                                    <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} disabled={loading} />
+                                  </label>
+                                  {mediaFile && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{mediaFile.name}</span>}
+                                </div>
                                 {renderError("mediaUrl")}
                               </motion.div>
                             )}
                             {mediaType === "video_url" && (
-                              <motion.div key="vid" {...fadeSlide} className="mt-4">
+                              <motion.div key="vid" {...fadeSlide} className="mt-4 flex flex-col gap-3">
                                 {label("Video URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="Video URL" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
+                                <input className={fieldCls("mediaUrl")} placeholder="Video URL" value={mediaUrl} onChange={(e) => { setMediaUrl(e.target.value); if (e.target.value) setMediaFile(null); }} disabled={loading} />
+                                <div className="flex items-center gap-3">
+                                  <span className="text-xs" style={{ color: "hsl(220, 14%, 50%)" }}>or</span>
+                                  <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
+                                    📁 Upload Video
+                                    <input type="file" accept="video/*" className="hidden" onChange={handleFileChange} disabled={loading} />
+                                  </label>
+                                  {mediaFile && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{mediaFile.name}</span>}
+                                </div>
                                 {renderError("mediaUrl")}
                               </motion.div>
                             )}
