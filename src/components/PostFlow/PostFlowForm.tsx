@@ -12,6 +12,13 @@ const WEBHOOK_URL = "https://n8n.srv971626.hstgr.cloud/webhook/fb_post";
 
 type PostType = "manual" | "blog" | "youtube";
 type MediaType = "text_only" | "image_url" | "video_url";
+type SocialAccount = "everyday" | "nkr" | "linkedin";
+
+const SOCIAL_ACCOUNTS: { label: string; value: SocialAccount }[] = [
+  { label: "📘 Everyday", value: "everyday" },
+  { label: "⚡ NKR", value: "nkr" },
+  { label: "💼 LinkedIn", value: "linkedin" },
+];
 
 const POST_TYPES = [
   { label: "📝 Manual", value: "manual" },
@@ -62,6 +69,7 @@ const PostFlowForm = () => {
   const [youtubeUrl] = useState("");
   const [summaryFocus, setSummaryFocus] = useState("");
   const [externalLink, setExternalLink] = useState("");
+  const [selectedAccounts, setSelectedAccounts] = useState<SocialAccount[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -94,6 +102,8 @@ const PostFlowForm = () => {
 
     // YouTube no longer requires URL
 
+    if (selectedAccounts.length === 0) e.accounts = "Select at least one account";
+
     if (scheduleEnabled) {
       if (!scheduledDate || !scheduledTime) {
         e.schedule = "Please select a date and time";
@@ -118,7 +128,7 @@ const PostFlowForm = () => {
     setMediaFile(null); setImageInstructions("");
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
-    setSummaryFocus(""); setExternalLink("");
+    setSummaryFocus(""); setExternalLink(""); setSelectedAccounts([]);
     setErrors({});
   };
 
@@ -153,6 +163,7 @@ const PostFlowForm = () => {
 
     const base = {
       postType,
+      accounts: selectedAccounts,
       scheduleType: scheduleEnabled ? "scheduled" : "now",
       scheduledAt,
       imageInstructions: imageInstructions.trim(),
@@ -277,6 +288,37 @@ const PostFlowForm = () => {
                 <div className="mb-8">
                   {sectionLabel("Post Type")}
                   <SegmentedControl options={POST_TYPES} value={postType} onChange={(v) => setPostType(v as PostType)} disabled={loading} />
+                </div>
+
+                {/* Social Accounts */}
+                <div className="mb-8">
+                  {sectionLabel("Post To")}
+                  <div className="flex flex-wrap gap-3">
+                    {SOCIAL_ACCOUNTS.map((acc) => {
+                      const active = selectedAccounts.includes(acc.value);
+                      return (
+                        <button
+                          key={acc.value}
+                          type="button"
+                          disabled={loading}
+                          onClick={() =>
+                            setSelectedAccounts((prev) =>
+                              active ? prev.filter((a) => a !== acc.value) : [...prev, acc.value]
+                            )
+                          }
+                          className={cn(
+                            "px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border",
+                            active
+                              ? "bg-primary/15 border-primary text-primary shadow-[0_0_12px_hsla(38,92%,50%,0.15)]"
+                              : "bg-card border-border/20 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                          )}
+                        >
+                          {acc.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {renderError("accounts")}
                 </div>
 
                 <AnimatePresence mode="wait">
