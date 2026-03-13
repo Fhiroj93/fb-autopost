@@ -353,34 +353,45 @@ const PostFlowForm = () => {
                           {sectionLabel("Media")}
                           <SegmentedControl options={MEDIA_TYPES} value={mediaType} onChange={(v) => setMediaType(v as MediaType)} disabled={loading} />
                           <AnimatePresence mode="wait">
-                            {mediaType === "image_url" && (
-                              <motion.div key="img" {...fadeSlide} className="mt-4 flex flex-col gap-3">
-                                {label("Image URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="Image URL" value={mediaUrl} onChange={(e) => { setMediaUrl(e.target.value); if (e.target.value) setMediaFile(null); }} disabled={loading} />
-                                <div className="flex items-center gap-3">
-                                  <span className="text-xs" style={{ color: "hsl(220, 14%, 50%)" }}>or</span>
-                                  <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
-                                    📁 Upload Image
-                                    <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} disabled={loading} />
-                                  </label>
-                                  {mediaFile && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{mediaFile.name}</span>}
+                            {(mediaType === "image_url" || mediaType === "video_url") && (
+                              <motion.div key={mediaType} {...fadeSlide} className="mt-4 flex flex-col gap-3">
+                                {/* Source toggle */}
+                                <div className="flex gap-2">
+                                  {(["upload", "url"] as MediaSource[]).map((src) => (
+                                    <button
+                                      key={src}
+                                      type="button"
+                                      disabled={loading}
+                                      onClick={() => { setMediaSource(src); setMediaUrl(""); setMediaFile(null); }}
+                                      className={cn(
+                                        "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+                                        mediaSource === src
+                                          ? "bg-primary/15 border-primary text-primary"
+                                          : "bg-card border-border/20 text-muted-foreground hover:border-primary/40"
+                                      )}
+                                    >
+                                      {src === "upload" ? "📁 Upload" : "🔗 URL"}
+                                    </button>
+                                  ))}
                                 </div>
-                                {renderError("mediaUrl")}
-                              </motion.div>
-                            )}
-                            {mediaType === "video_url" && (
-                              <motion.div key="vid" {...fadeSlide} className="mt-4 flex flex-col gap-3">
-                                {label("Video URL")}
-                                <input className={fieldCls("mediaUrl")} placeholder="Video URL" value={mediaUrl} onChange={(e) => { setMediaUrl(e.target.value); if (e.target.value) setMediaFile(null); }} disabled={loading} />
-                                <div className="flex items-center gap-3">
-                                  <span className="text-xs" style={{ color: "hsl(220, 14%, 50%)" }}>or</span>
-                                  <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
-                                    📁 Upload Video
-                                    <input type="file" accept="video/*" className="hidden" onChange={handleFileChange} disabled={loading} />
-                                  </label>
-                                  {mediaFile && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{mediaFile.name}</span>}
-                                </div>
-                                {renderError("mediaUrl")}
+
+                                {mediaSource === "url" ? (
+                                  <>
+                                    {label(mediaType === "image_url" ? "Image URL" : "Video URL")}
+                                    <input className={fieldCls("mediaUrl")} placeholder={mediaType === "image_url" ? "Image URL" : "Video URL"} value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} disabled={loading} />
+                                    {renderError("mediaUrl")}
+                                  </>
+                                ) : (
+                                  <>
+                                    {label(mediaType === "image_url" ? "Upload Image" : "Upload Video")}
+                                    <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
+                                      📁 Choose {mediaType === "image_url" ? "Image" : "Video"}
+                                      <input type="file" accept={mediaType === "image_url" ? "image/*" : "video/*"} className="hidden" onChange={handleFileChange} disabled={loading} />
+                                    </label>
+                                    {mediaFile && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{mediaFile.name}</span>}
+                                    {renderError("mediaFile")}
+                                  </>
+                                )}
                               </motion.div>
                             )}
                           </AnimatePresence>
