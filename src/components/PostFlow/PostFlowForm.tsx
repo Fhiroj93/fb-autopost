@@ -90,10 +90,14 @@ const PostFlowForm = () => {
     if (postType === "manual") {
       if (!topic.trim()) e.topic = "Post topic is required";
       if (content.trim().length < 10) e.content = "Content must be at least 10 characters";
-      if (mediaType === "image_url" && !mediaUrl.trim()) e.mediaUrl = "Image URL is required";
-      if (mediaType === "video_url" && !mediaUrl.trim()) e.mediaUrl = "Video URL is required";
-      if ((mediaType === "image_url" || mediaType === "video_url") && mediaUrl.trim() && !/^https?:\/\//i.test(mediaUrl.trim())) {
-        e.mediaUrl = "Must start with http:// or https://";
+      if (mediaSource === "url") {
+        if (mediaType === "image_url" && !mediaUrl.trim()) e.mediaUrl = "Image URL is required";
+        if (mediaType === "video_url" && !mediaUrl.trim()) e.mediaUrl = "Video URL is required";
+        if ((mediaType === "image_url" || mediaType === "video_url") && mediaUrl.trim() && !/^https?:\/\//i.test(mediaUrl.trim())) {
+          e.mediaUrl = "Must start with http:// or https://";
+        }
+      } else {
+        if ((mediaType === "image_url" || mediaType === "video_url") && !mediaFile) e.mediaFile = "Please upload a file";
       }
     }
 
