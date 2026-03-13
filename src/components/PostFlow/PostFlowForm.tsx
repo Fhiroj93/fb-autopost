@@ -131,7 +131,7 @@ const PostFlowForm = () => {
 
   const resetForm = () => {
     setTopic(""); setContent(""); setMediaType("text_only"); setMediaUrl("");
-    setMediaFile(null); setImageInstructions("");
+    setMediaFile(null); setMediaSource("upload"); setImageInstructions("");
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
     setSummaryFocus(""); setExternalLink(""); setSelectedAccounts([]);
