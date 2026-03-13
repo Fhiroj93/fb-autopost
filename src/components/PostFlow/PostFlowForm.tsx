@@ -122,7 +122,7 @@ const PostFlowForm = () => {
     }
 
     return e;
-  }, [postType, topic, content, mediaType, mediaUrl, blogUrl, scheduleEnabled, scheduledDate, scheduledTime]);
+  }, [postType, topic, content, mediaType, mediaSource, mediaUrl, mediaFile, blogUrl, scheduleEnabled, scheduledDate, scheduledTime, selectedAccounts]);
 
   const scrollToError = () => {
     const firstErr = formRef.current?.querySelector(".error-msg");
