@@ -62,6 +62,7 @@ const PostFlowForm = () => {
   const [mediaType, setMediaType] = useState<MediaType>("text_only");
   const [mediaUrl, setMediaUrl] = useState("");
   const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [mediaSource, setMediaSource] = useState<MediaSource>("upload");
   const [imageInstructions, setImageInstructions] = useState("");
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledDate, setScheduledDate] = useState<Date | undefined>();
