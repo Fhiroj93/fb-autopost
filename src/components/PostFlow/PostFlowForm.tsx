@@ -29,8 +29,7 @@ const POST_TYPES = [
 
 const MEDIA_TYPES = [
   { label: "📄 Text Only", value: "text_only" },
-  { label: "🖼️ Image URL", value: "image_url" },
-  { label: "🎥 Video URL", value: "video_url" },
+  { label: "🖼️ Image", value: "image_url" },
 ];
 
 const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
