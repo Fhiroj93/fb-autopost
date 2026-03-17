@@ -179,10 +179,7 @@ const PostFlowForm = () => {
     let payload: Record<string, unknown> = base;
 
     if (postType === "manual") {
-      let finalMediaUrl = mediaUrl.trim();
-      if (mediaFile && !finalMediaUrl) {
-        finalMediaUrl = await fileToBase64(mediaFile);
-      }
+      const finalMediaUrl = mediaUrl.trim();
       payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl };
     } else if (postType === "blog") {
       payload = { ...base, blogUrl: blogUrl.trim() };
