@@ -179,10 +179,7 @@ const PostFlowForm = () => {
     let payload: Record<string, unknown> = base;
 
     if (postType === "manual") {
-      let finalMediaUrl = mediaUrl.trim();
-      if (mediaFile && !finalMediaUrl) {
-        finalMediaUrl = await fileToBase64(mediaFile);
-      }
+      const finalMediaUrl = mediaUrl.trim();
       payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl };
     } else if (postType === "blog") {
       payload = { ...base, blogUrl: blogUrl.trim() };
@@ -191,11 +188,34 @@ const PostFlowForm = () => {
     }
 
     try {
-      const res = await fetch(WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      let res: Response;
+
+      if (postType === "manual" && mediaSource === "upload" && mediaFile) {
+        const formData = new FormData();
+        // Add all payload fields to FormData
+        for (const [key, value] of Object.entries(payload)) {
+          if (key === "mediaUrl") continue; // skip base64, send file instead
+          if (Array.isArray(value)) {
+            formData.append(key, JSON.stringify(value));
+          } else if (value !== null && value !== undefined) {
+            formData.append(key, String(value));
+          }
+        }
+        formData.append("mediaFile", mediaFile);
+        formData.append("mediaFileName", mediaFile.name);
+        formData.append("mediaFileMimeType", mediaFile.type);
+
+        res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      }
 
       if (!res.ok) throw new Error("Request failed");
 
