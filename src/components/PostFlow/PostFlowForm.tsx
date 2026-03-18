@@ -519,6 +519,13 @@ const PostFlowForm = () => {
                             {renderError("blogUrl")}
                           </div>
                           <div>
+                            {sectionLabel("External Link")}
+                            <div>
+                              {label("External Link", false)}
+                              <input className={fieldCls("blogExternalLink")} placeholder="External link" value={blogExternalLink} onChange={(e) => setBlogExternalLink(e.target.value)} disabled={loading} />
+                            </div>
+                          </div>
+                          <div>
                             {sectionLabel("Image (Optional)")}
                             {renderImageMedia(blogMediaSource, setBlogMediaSource, blogMediaUrl, setBlogMediaUrl, blogMediaFile, setBlogMediaFile, "blogMediaUrl", "blogMediaFile")}
                           </div>
