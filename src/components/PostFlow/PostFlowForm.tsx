@@ -77,6 +77,8 @@ const PostFlowForm = () => {
   const [youtubeUrl] = useState("");
   const [summaryFocus, setSummaryFocus] = useState("");
   const [externalLink, setExternalLink] = useState("");
+  const [manualExternalLink, setManualExternalLink] = useState("");
+  const [blogExternalLink, setBlogExternalLink] = useState("");
   const [selectedAccounts, setSelectedAccounts] = useState<SocialAccount[]>([]);
 
   const [loading, setLoading] = useState(false);
@@ -140,7 +142,7 @@ const PostFlowForm = () => {
     setMediaFile(null); setMediaSource("upload"); setImageInstructions("");
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
-    setSummaryFocus(""); setExternalLink(""); setSelectedAccounts([]);
+    setSummaryFocus(""); setExternalLink(""); setManualExternalLink(""); setBlogExternalLink(""); setSelectedAccounts([]);
     setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null);
     setYoutubeMediaSource("upload"); setYoutubeMediaUrl(""); setYoutubeMediaFile(null);
     setErrors({});
@@ -188,9 +190,9 @@ const PostFlowForm = () => {
 
     if (postType === "manual") {
       const finalMediaUrl = mediaUrl.trim();
-      payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl };
+      payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl, externalLink: manualExternalLink.trim() };
     } else if (postType === "blog") {
-      payload = { ...base, blogUrl: blogUrl.trim(), mediaUrl: blogMediaSource === "url" ? blogMediaUrl.trim() : "" };
+      payload = { ...base, blogUrl: blogUrl.trim(), mediaUrl: blogMediaSource === "url" ? blogMediaUrl.trim() : "", externalLink: blogExternalLink.trim() };
     } else {
       payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), externalLink: externalLink.trim(), mediaUrl: youtubeMediaSource === "url" ? youtubeMediaUrl.trim() : "" };
     }
@@ -495,6 +497,13 @@ const PostFlowForm = () => {
                             {renderImageInstructions()}
                           </div>
                         )}
+                        <div>
+                          {sectionLabel("External Link")}
+                          <div>
+                            {label("External Link", false)}
+                            <input className={fieldCls("manualExternalLink")} placeholder="External link" value={manualExternalLink} onChange={(e) => setManualExternalLink(e.target.value)} disabled={loading} />
+                          </div>
+                        </div>
                       </>
                     )}
 
@@ -508,6 +517,13 @@ const PostFlowForm = () => {
                             <input className={fieldCls("blogUrl")} placeholder="Blog URL" value={blogUrl} onChange={(e) => setBlogUrl(e.target.value)} disabled={loading} />
                             <p className="text-xs mt-1.5 text-muted-foreground">🔍 We'll extract the content automatically</p>
                             {renderError("blogUrl")}
+                          </div>
+                          <div>
+                            {sectionLabel("External Link")}
+                            <div>
+                              {label("External Link", false)}
+                              <input className={fieldCls("blogExternalLink")} placeholder="External link" value={blogExternalLink} onChange={(e) => setBlogExternalLink(e.target.value)} disabled={loading} />
+                            </div>
                           </div>
                           <div>
                             {sectionLabel("Image (Optional)")}
