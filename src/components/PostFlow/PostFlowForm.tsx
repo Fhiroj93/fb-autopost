@@ -536,6 +536,10 @@ const PostFlowForm = () => {
                             <input className={fieldCls("externalLink")} placeholder="External link" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} disabled={loading} />
                           </div>
                           <div>
+                            {sectionLabel("Image (Optional)")}
+                            {renderImageMedia(youtubeMediaSource, setYoutubeMediaSource, youtubeMediaUrl, setYoutubeMediaUrl, youtubeMediaFile, setYoutubeMediaFile, "youtubeMediaUrl", "youtubeMediaFile")}
+                          </div>
+                          <div>
                             {sectionLabel("Image Generation")}
                             {renderImageInstructions()}
                           </div>
