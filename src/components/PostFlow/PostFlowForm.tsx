@@ -194,10 +194,16 @@ const PostFlowForm = () => {
         const formData = new FormData();
         // Add all payload fields to FormData
         for (const [key, value] of Object.entries(payload)) {
-          if (key === "mediaUrl") continue; // skip base64, send file instead
+          if (key === "mediaUrl") continue; // skip URL when file upload is used
+
           if (Array.isArray(value)) {
-            formData.append(key, JSON.stringify(value));
-          } else if (value !== null && value !== undefined) {
+            value.forEach((item) => {
+              formData.append(`${key}[]`, String(item));
+            });
+            continue;
+          }
+
+          if (value !== null && value !== undefined) {
             formData.append(key, String(value));
           }
         }
