@@ -497,6 +497,13 @@ const PostFlowForm = () => {
                             {renderImageInstructions()}
                           </div>
                         )}
+                        <div>
+                          {sectionLabel("External Link")}
+                          <div>
+                            {label("External Link", false)}
+                            <input className={fieldCls("manualExternalLink")} placeholder="External link" value={manualExternalLink} onChange={(e) => setManualExternalLink(e.target.value)} disabled={loading} />
+                          </div>
+                        </div>
                       </>
                     )}
 
