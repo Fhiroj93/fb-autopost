@@ -141,6 +141,8 @@ const PostFlowForm = () => {
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
     setSummaryFocus(""); setExternalLink(""); setSelectedAccounts([]);
+    setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null);
+    setYoutubeMediaSource("upload"); setYoutubeMediaUrl(""); setYoutubeMediaFile(null);
     setErrors({});
   };
 
