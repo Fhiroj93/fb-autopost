@@ -63,6 +63,12 @@ const PostFlowForm = () => {
   const [mediaUrl, setMediaUrl] = useState("");
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [mediaSource, setMediaSource] = useState<MediaSource>("upload");
+  const [blogMediaSource, setBlogMediaSource] = useState<MediaSource>("upload");
+  const [blogMediaUrl, setBlogMediaUrl] = useState("");
+  const [blogMediaFile, setBlogMediaFile] = useState<File | null>(null);
+  const [youtubeMediaSource, setYoutubeMediaSource] = useState<MediaSource>("upload");
+  const [youtubeMediaUrl, setYoutubeMediaUrl] = useState("");
+  const [youtubeMediaFile, setYoutubeMediaFile] = useState<File | null>(null);
   const [imageInstructions, setImageInstructions] = useState("");
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledDate, setScheduledDate] = useState<Date | undefined>();
