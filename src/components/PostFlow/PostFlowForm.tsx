@@ -190,9 +190,9 @@ const PostFlowForm = () => {
       const finalMediaUrl = mediaUrl.trim();
       payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl };
     } else if (postType === "blog") {
-      payload = { ...base, blogUrl: blogUrl.trim() };
+      payload = { ...base, blogUrl: blogUrl.trim(), mediaUrl: blogMediaSource === "url" ? blogMediaUrl.trim() : "" };
     } else {
-      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), externalLink: externalLink.trim() };
+      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), externalLink: externalLink.trim(), mediaUrl: youtubeMediaSource === "url" ? youtubeMediaUrl.trim() : "" };
     }
 
     try {
