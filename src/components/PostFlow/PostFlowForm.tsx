@@ -510,6 +510,10 @@ const PostFlowForm = () => {
                             {renderError("blogUrl")}
                           </div>
                           <div>
+                            {sectionLabel("Image (Optional)")}
+                            {renderImageMedia(blogMediaSource, setBlogMediaSource, blogMediaUrl, setBlogMediaUrl, blogMediaFile, setBlogMediaFile, "blogMediaUrl", "blogMediaFile")}
+                          </div>
+                          <div>
                             {sectionLabel("Image Generation")}
                             {renderImageInstructions()}
                           </div>
