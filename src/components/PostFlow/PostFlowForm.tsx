@@ -198,7 +198,15 @@ const PostFlowForm = () => {
     try {
       let res: Response;
 
-      if (postType === "manual" && mediaSource === "upload" && mediaFile) {
+      const uploadFile = postType === "manual" && mediaSource === "upload" && mediaFile
+        ? mediaFile
+        : postType === "blog" && blogMediaSource === "upload" && blogMediaFile
+        ? blogMediaFile
+        : postType === "youtube" && youtubeMediaSource === "upload" && youtubeMediaFile
+        ? youtubeMediaFile
+        : null;
+
+      if (uploadFile) {
         const formData = new FormData();
         // Add all payload fields to FormData
         for (const [key, value] of Object.entries(payload)) {
