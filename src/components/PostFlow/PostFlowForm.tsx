@@ -223,9 +223,9 @@ const PostFlowForm = () => {
             formData.append(key, String(value));
           }
         }
-        formData.append("mediaFile", mediaFile);
-        formData.append("mediaFileName", mediaFile.name);
-        formData.append("mediaFileMimeType", mediaFile.type);
+        formData.append("mediaFile", uploadFile);
+        formData.append("mediaFileName", uploadFile.name);
+        formData.append("mediaFileMimeType", uploadFile.type);
 
         res = await fetch(WEBHOOK_URL, {
           method: "POST",
