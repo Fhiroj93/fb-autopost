@@ -63,6 +63,12 @@ const PostFlowForm = () => {
   const [mediaUrl, setMediaUrl] = useState("");
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [mediaSource, setMediaSource] = useState<MediaSource>("upload");
+  const [blogMediaSource, setBlogMediaSource] = useState<MediaSource>("upload");
+  const [blogMediaUrl, setBlogMediaUrl] = useState("");
+  const [blogMediaFile, setBlogMediaFile] = useState<File | null>(null);
+  const [youtubeMediaSource, setYoutubeMediaSource] = useState<MediaSource>("upload");
+  const [youtubeMediaUrl, setYoutubeMediaUrl] = useState("");
+  const [youtubeMediaFile, setYoutubeMediaFile] = useState<File | null>(null);
   const [imageInstructions, setImageInstructions] = useState("");
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledDate, setScheduledDate] = useState<Date | undefined>();
@@ -135,6 +141,8 @@ const PostFlowForm = () => {
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
     setSummaryFocus(""); setExternalLink(""); setSelectedAccounts([]);
+    setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null);
+    setYoutubeMediaSource("upload"); setYoutubeMediaUrl(""); setYoutubeMediaFile(null);
     setErrors({});
   };
 
@@ -182,15 +190,23 @@ const PostFlowForm = () => {
       const finalMediaUrl = mediaUrl.trim();
       payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl };
     } else if (postType === "blog") {
-      payload = { ...base, blogUrl: blogUrl.trim() };
+      payload = { ...base, blogUrl: blogUrl.trim(), mediaUrl: blogMediaSource === "url" ? blogMediaUrl.trim() : "" };
     } else {
-      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), externalLink: externalLink.trim() };
+      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), externalLink: externalLink.trim(), mediaUrl: youtubeMediaSource === "url" ? youtubeMediaUrl.trim() : "" };
     }
 
     try {
       let res: Response;
 
-      if (postType === "manual" && mediaSource === "upload" && mediaFile) {
+      const uploadFile = postType === "manual" && mediaSource === "upload" && mediaFile
+        ? mediaFile
+        : postType === "blog" && blogMediaSource === "upload" && blogMediaFile
+        ? blogMediaFile
+        : postType === "youtube" && youtubeMediaSource === "upload" && youtubeMediaFile
+        ? youtubeMediaFile
+        : null;
+
+      if (uploadFile) {
         const formData = new FormData();
         // Add all payload fields to FormData
         for (const [key, value] of Object.entries(payload)) {
@@ -207,9 +223,9 @@ const PostFlowForm = () => {
             formData.append(key, String(value));
           }
         }
-        formData.append("mediaFile", mediaFile);
-        formData.append("mediaFileName", mediaFile.name);
-        formData.append("mediaFileMimeType", mediaFile.type);
+        formData.append("mediaFile", uploadFile);
+        formData.append("mediaFileName", uploadFile.name);
+        formData.append("mediaFileMimeType", uploadFile.type);
 
         res = await fetch(WEBHOOK_URL, {
           method: "POST",
@@ -271,6 +287,56 @@ const PostFlowForm = () => {
         disabled={loading}
       />
       {charCounter(imageInstructions, 500)}
+    </div>
+  );
+
+  const renderImageMedia = (
+    source: MediaSource,
+    setSource: (s: MediaSource) => void,
+    url: string,
+    setUrl: (v: string) => void,
+    file: File | null,
+    setFile: (f: File | null) => void,
+    errorKeyUrl: string,
+    errorKeyFile: string
+  ) => (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        {(["upload", "url"] as MediaSource[]).map((src) => (
+          <button
+            key={src}
+            type="button"
+            disabled={loading}
+            onClick={() => { setSource(src); setUrl(""); setFile(null); }}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+              source === src
+                ? "bg-primary/15 border-primary text-primary"
+                : "bg-card border-border/20 text-muted-foreground hover:border-primary/40"
+            )}
+          >
+            {src === "upload" ? "📁 Upload" : "🔗 URL"}
+          </button>
+        ))}
+      </div>
+
+      {source === "url" ? (
+        <>
+          {label("Image URL", false)}
+          <input className={fieldCls(errorKeyUrl)} placeholder="https://example.com/image.jpg" value={url} onChange={(e) => setUrl(e.target.value)} disabled={loading} />
+          {renderError(errorKeyUrl)}
+        </>
+      ) : (
+        <>
+          {label("Upload Image", false)}
+          <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
+            📁 Choose Image
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0] || null; setFile(f); if (f) setUrl(""); }} disabled={loading} />
+          </label>
+          {file && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{file.name}</span>}
+          {renderError(errorKeyFile)}
+        </>
+      )}
     </div>
   );
 
@@ -444,6 +510,10 @@ const PostFlowForm = () => {
                             {renderError("blogUrl")}
                           </div>
                           <div>
+                            {sectionLabel("Image (Optional)")}
+                            {renderImageMedia(blogMediaSource, setBlogMediaSource, blogMediaUrl, setBlogMediaUrl, blogMediaFile, setBlogMediaFile, "blogMediaUrl", "blogMediaFile")}
+                          </div>
+                          <div>
                             {sectionLabel("Image Generation")}
                             {renderImageInstructions()}
                           </div>
@@ -464,6 +534,10 @@ const PostFlowForm = () => {
                           <div>
                             {label("External Link", false)}
                             <input className={fieldCls("externalLink")} placeholder="External link" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} disabled={loading} />
+                          </div>
+                          <div>
+                            {sectionLabel("Image (Optional)")}
+                            {renderImageMedia(youtubeMediaSource, setYoutubeMediaSource, youtubeMediaUrl, setYoutubeMediaUrl, youtubeMediaFile, setYoutubeMediaFile, "youtubeMediaUrl", "youtubeMediaFile")}
                           </div>
                           <div>
                             {sectionLabel("Image Generation")}
