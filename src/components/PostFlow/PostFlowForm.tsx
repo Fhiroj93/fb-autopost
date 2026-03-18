@@ -290,6 +290,56 @@ const PostFlowForm = () => {
     </div>
   );
 
+  const renderImageMedia = (
+    source: MediaSource,
+    setSource: (s: MediaSource) => void,
+    url: string,
+    setUrl: (v: string) => void,
+    file: File | null,
+    setFile: (f: File | null) => void,
+    errorKeyUrl: string,
+    errorKeyFile: string
+  ) => (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        {(["upload", "url"] as MediaSource[]).map((src) => (
+          <button
+            key={src}
+            type="button"
+            disabled={loading}
+            onClick={() => { setSource(src); setUrl(""); setFile(null); }}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+              source === src
+                ? "bg-primary/15 border-primary text-primary"
+                : "bg-card border-border/20 text-muted-foreground hover:border-primary/40"
+            )}
+          >
+            {src === "upload" ? "📁 Upload" : "🔗 URL"}
+          </button>
+        ))}
+      </div>
+
+      {source === "url" ? (
+        <>
+          {label("Image URL", false)}
+          <input className={fieldCls(errorKeyUrl)} placeholder="https://example.com/image.jpg" value={url} onChange={(e) => setUrl(e.target.value)} disabled={loading} />
+          {renderError(errorKeyUrl)}
+        </>
+      ) : (
+        <>
+          {label("Upload Image", false)}
+          <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
+            📁 Choose Image
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0] || null; setFile(f); if (f) setUrl(""); }} disabled={loading} />
+          </label>
+          {file && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{file.name}</span>}
+          {renderError(errorKeyFile)}
+        </>
+      )}
+    </div>
+  );
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
       <div className="animated-bg fixed inset-0 z-0" />
