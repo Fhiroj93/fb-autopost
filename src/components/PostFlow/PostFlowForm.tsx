@@ -211,9 +211,9 @@ const PostFlowForm = () => {
 
       const uploadFile = postType === "manual" && mediaSource === "upload" && mediaFile
         ? mediaFile
-        : postType === "blog" && blogMediaSource === "upload" && blogMediaFile
+        : postType === "blog" && blogMediaType !== "text_only" && blogMediaSource === "upload" && blogMediaFile
         ? blogMediaFile
-        : postType === "youtube" && youtubeMediaSource === "upload" && youtubeMediaFile
+        : postType === "youtube" && youtubeMediaType !== "text_only" && youtubeMediaSource === "upload" && youtubeMediaFile
         ? youtubeMediaFile
         : null;
 
