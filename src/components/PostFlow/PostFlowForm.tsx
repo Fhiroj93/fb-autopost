@@ -201,9 +201,9 @@ const PostFlowForm = () => {
       const finalMediaUrl = mediaUrl.trim();
       payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl, externalLink: manualExternalLink.trim() };
     } else if (postType === "blog") {
-      payload = { ...base, blogUrl: blogUrl.trim(), mediaUrl: blogMediaSource === "url" ? blogMediaUrl.trim() : "", externalLink: blogExternalLink.trim() };
+      payload = { ...base, blogUrl: blogUrl.trim(), mediaType: blogMediaType, mediaUrl: blogMediaSource === "url" ? blogMediaUrl.trim() : "", externalLink: blogExternalLink.trim() };
     } else {
-      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), externalLink: externalLink.trim(), mediaUrl: youtubeMediaSource === "url" ? youtubeMediaUrl.trim() : "" };
+      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), mediaType: youtubeMediaType, externalLink: externalLink.trim(), mediaUrl: youtubeMediaSource === "url" ? youtubeMediaUrl.trim() : "" };
     }
 
     try {
