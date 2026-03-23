@@ -519,32 +519,49 @@ const PostFlowForm = () => {
 
                     {/* === BLOG POST === */}
                     {postType === "blog" && (
-                      <div>
-                        {sectionLabel("Blog Details")}
-                        <div className="flex flex-col gap-4">
-                          <div>
-                            {label("Blog Post URL")}
-                            <input className={fieldCls("blogUrl")} placeholder="Blog URL" value={blogUrl} onChange={(e) => setBlogUrl(e.target.value)} disabled={loading} />
-                            <p className="text-xs mt-1.5 text-muted-foreground">🔍 We'll extract the content automatically</p>
-                            {renderError("blogUrl")}
-                          </div>
-                          <div>
-                            {sectionLabel("External Link")}
+                      <>
+                        <div>
+                          {sectionLabel("Blog Details")}
+                          <div className="flex flex-col gap-4">
                             <div>
-                              {label("External Link", false)}
-                              <input className={fieldCls("blogExternalLink")} placeholder="External link" value={blogExternalLink} onChange={(e) => setBlogExternalLink(e.target.value)} disabled={loading} />
+                              {label("Blog Post URL")}
+                              <input className={fieldCls("blogUrl")} placeholder="Blog URL" value={blogUrl} onChange={(e) => setBlogUrl(e.target.value)} disabled={loading} />
+                              <p className="text-xs mt-1.5 text-muted-foreground">🔍 We'll extract the content automatically</p>
+                              {renderError("blogUrl")}
                             </div>
                           </div>
-                          <div>
-                            {sectionLabel("Image (Optional)")}
-                            {renderImageMedia(blogMediaSource, setBlogMediaSource, blogMediaUrl, setBlogMediaUrl, blogMediaFile, setBlogMediaFile, "blogMediaUrl", "blogMediaFile")}
-                          </div>
+                        </div>
+
+                        <div>
+                          {sectionLabel("Media")}
+                          <SegmentedControl options={BLOG_MEDIA_TYPES} value={blogMediaType} onChange={(v) => setBlogMediaType(v as BlogMediaType)} disabled={loading} />
+                          <AnimatePresence mode="wait">
+                            {blogMediaType !== "text_only" && (
+                              <motion.div key={blogMediaType} {...fadeSlide} className="mt-4">
+                                {renderMediaUpload(
+                                  blogMediaType === "image" ? "Image" : "Video",
+                                  blogMediaSource, setBlogMediaSource, blogMediaUrl, setBlogMediaUrl, blogMediaFile, setBlogMediaFile, "blogMediaUrl", "blogMediaFile"
+                                )}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+
+                        {blogMediaType === "text_only" && (
                           <div>
                             {sectionLabel("Image Generation")}
                             {renderImageInstructions()}
                           </div>
+                        )}
+
+                        <div>
+                          {sectionLabel("External Link")}
+                          <div>
+                            {label("External Link", false)}
+                            <input className={fieldCls("blogExternalLink")} placeholder="External link" value={blogExternalLink} onChange={(e) => setBlogExternalLink(e.target.value)} disabled={loading} />
+                          </div>
                         </div>
-                      </div>
+                      </>
                     )}
 
                     {/* === YOUTUBE SUMMARY === */}
