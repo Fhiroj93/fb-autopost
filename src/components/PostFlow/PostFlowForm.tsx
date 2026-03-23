@@ -13,6 +13,7 @@ const WEBHOOK_URL = "https://n8n.srv971626.hstgr.cloud/webhook/fb_post";
 type PostType = "manual" | "blog" | "youtube";
 type MediaType = "text_only" | "image_url" | "video_url";
 type MediaSource = "url" | "upload";
+type BlogMediaType = "text_only" | "image" | "video";
 type SocialAccount = "everyday" | "nkr" | "linkedin";
 
 const SOCIAL_ACCOUNTS: { label: string; value: SocialAccount }[] = [
