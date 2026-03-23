@@ -301,7 +301,8 @@ const PostFlowForm = () => {
     </div>
   );
 
-  const renderImageMedia = (
+  const renderMediaUpload = (
+    mediaLabel: "Image" | "Video",
     source: MediaSource,
     setSource: (s: MediaSource) => void,
     url: string,
@@ -333,16 +334,16 @@ const PostFlowForm = () => {
 
       {source === "url" ? (
         <>
-          {label("Image URL", false)}
-          <input className={fieldCls(errorKeyUrl)} placeholder="https://example.com/image.jpg" value={url} onChange={(e) => setUrl(e.target.value)} disabled={loading} />
+          {label(`${mediaLabel} URL`, false)}
+          <input className={fieldCls(errorKeyUrl)} placeholder={`https://example.com/${mediaLabel.toLowerCase()}.${mediaLabel === "Image" ? "jpg" : "mp4"}`} value={url} onChange={(e) => setUrl(e.target.value)} disabled={loading} />
           {renderError(errorKeyUrl)}
         </>
       ) : (
         <>
-          {label("Upload Image", false)}
+          {label(`Upload ${mediaLabel}`, false)}
           <label className="upload-btn cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all" style={{ background: "hsla(38, 92%, 50%, 0.1)", color: "hsl(38, 92%, 50%)", border: "1px solid hsla(38, 92%, 50%, 0.3)" }}>
-            📁 Choose Image
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0] || null; setFile(f); if (f) setUrl(""); }} disabled={loading} />
+            📁 Choose {mediaLabel}
+            <input type="file" accept={mediaLabel === "Image" ? "image/*" : "video/*"} className="hidden" onChange={(e) => { const f = e.target.files?.[0] || null; setFile(f); if (f) setUrl(""); }} disabled={loading} />
           </label>
           {file && <span className="text-xs text-muted-foreground truncate max-w-[200px]">{file.name}</span>}
           {renderError(errorKeyFile)}
