@@ -567,16 +567,6 @@ const PostFlowForm = () => {
                     {/* === YOUTUBE SUMMARY === */}
                     {postType === "youtube" && (
                       <>
-                        <div>
-                          {sectionLabel("YouTube Summary")}
-                          <div className="flex flex-col gap-4">
-                            <div>
-                              {label("Summary Focus", false)}
-                              <textarea className={fieldCls("summaryFocus")} rows={2} placeholder="Key points to highlight" value={summaryFocus} onChange={(e) => setSummaryFocus(e.target.value)} disabled={loading} />
-                              {charCounter(summaryFocus, 500)}
-                            </div>
-                          </div>
-                        </div>
 
                         <div>
                           {sectionLabel("Media")}
