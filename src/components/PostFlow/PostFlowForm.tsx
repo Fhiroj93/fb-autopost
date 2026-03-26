@@ -172,7 +172,7 @@ const PostFlowForm = () => {
         const raw = result.includes(",") && result.startsWith("data:")
           ? result.split(",")[1]
           : result;
-        resolve(raw);
+        resolve(raw.replace(/\s/g, ""));
       };
       reader.onerror = reject;
       reader.readAsDataURL(file);
@@ -193,9 +193,15 @@ const PostFlowForm = () => {
       ? `${format(scheduledDate, "yyyy-MM-dd")}T${scheduledTime}:00`
       : null;
 
+    const accountsArray: SocialAccount[] = Array.isArray(selectedAccounts)
+      ? selectedAccounts.filter((account): account is SocialAccount => Boolean(account))
+      : selectedAccounts
+      ? [selectedAccounts]
+      : [];
+
     const base = {
       postType,
-      accounts: selectedAccounts,
+      accounts: accountsArray,
       scheduleType: scheduleEnabled ? "scheduled" : "now",
       scheduledAt,
       imageInstructions: imageInstructions.trim(),
@@ -204,18 +210,7 @@ const PostFlowForm = () => {
 
     let payload: Record<string, unknown> = base;
 
-    if (postType === "manual") {
-      const finalMediaUrl = mediaUrl.trim();
-      payload = { ...base, topic: topic.trim(), content: content.trim(), mediaType, mediaUrl: finalMediaUrl, externalLink: manualExternalLink.trim() };
-    } else if (postType === "blog") {
-      payload = { ...base, blogUrl: blogUrl.trim(), mediaType: blogMediaType, mediaUrl: blogMediaSource === "url" ? blogMediaUrl.trim() : "", externalLink: blogExternalLink.trim() };
-    } else {
-      payload = { ...base, youtubeUrl: youtubeUrl.trim(), summaryFocus: summaryFocus.trim(), mediaType: youtubeMediaType, externalLink: externalLink.trim(), mediaUrl: youtubeMediaSource === "url" ? youtubeMediaUrl.trim() : "" };
-    }
-
     try {
-      let res: Response;
-
       const uploadFile = postType === "manual" && mediaSource === "upload" && mediaFile
         ? mediaFile
         : postType === "blog" && blogMediaType !== "text_only" && blogMediaSource === "upload" && blogMediaFile
@@ -224,17 +219,58 @@ const PostFlowForm = () => {
         ? youtubeMediaFile
         : null;
 
-      if (uploadFile) {
-        const base64Data = await fileToBase64(uploadFile);
+      const uploadedMediaBase64 = uploadFile ? await fileToBase64(uploadFile) : "";
+
+      if (postType === "manual") {
+        const finalMediaUrl =
+          mediaType === "text_only"
+            ? ""
+            : mediaSource === "url"
+            ? mediaUrl.trim()
+            : uploadedMediaBase64;
+
         payload = {
-          ...payload,
-          mediaFile: base64Data,
-          mediaFileName: uploadFile.name,
-          mediaFileMimeType: uploadFile.type,
+          ...base,
+          topic: topic.trim(),
+          content: content.trim(),
+          mediaType,
+          mediaUrl: finalMediaUrl,
+          externalLink: manualExternalLink.trim(),
+        };
+      } else if (postType === "blog") {
+        const finalMediaUrl =
+          blogMediaType === "text_only"
+            ? ""
+            : blogMediaSource === "url"
+            ? blogMediaUrl.trim()
+            : uploadedMediaBase64;
+
+        payload = {
+          ...base,
+          blogUrl: blogUrl.trim(),
+          mediaType: blogMediaType,
+          mediaUrl: finalMediaUrl,
+          externalLink: blogExternalLink.trim(),
+        };
+      } else {
+        const finalMediaUrl =
+          youtubeMediaType === "text_only"
+            ? ""
+            : youtubeMediaSource === "url"
+            ? youtubeMediaUrl.trim()
+            : uploadedMediaBase64;
+
+        payload = {
+          ...base,
+          youtubeUrl: youtubeUrl.trim(),
+          summaryFocus: summaryFocus.trim(),
+          mediaType: youtubeMediaType,
+          externalLink: externalLink.trim(),
+          mediaUrl: finalMediaUrl,
         };
       }
 
-      res = await fetch(WEBHOOK_URL, {
+      const res = await fetch(WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
