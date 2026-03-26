@@ -62,6 +62,140 @@ interface Errors {
   [key: string]: string;
 }
 
+type BuildWebhookPayloadParams = {
+  postType: PostType;
+  selectedAccounts: SocialAccount[] | SocialAccount | null | undefined;
+  scheduleType: "scheduled" | "now";
+  scheduledAt: string | null;
+  imageInstructions: string;
+  submittedAt: string;
+  topic: string;
+  content: string;
+  mediaType: MediaType;
+  mediaSource: MediaSource;
+  mediaUrl: string;
+  manualExternalLink: string;
+  blogUrl: string;
+  blogMediaType: BlogMediaType;
+  blogMediaSource: MediaSource;
+  blogMediaUrl: string;
+  blogExternalLink: string;
+  youtubeUrl: string;
+  summaryFocus: string;
+  youtubeMediaType: BlogMediaType;
+  youtubeMediaSource: MediaSource;
+  youtubeMediaUrl: string;
+  externalLink: string;
+  uploadedMediaBase64: string;
+};
+
+const VALID_SOCIAL_ACCOUNTS: SocialAccount[] = ["everyday", "nkr", "linkedin"];
+
+export const ensureAccountsArray = (
+  selectedAccounts: SocialAccount[] | SocialAccount | null | undefined
+): SocialAccount[] => {
+  if (Array.isArray(selectedAccounts)) {
+    return selectedAccounts.filter((account): account is SocialAccount =>
+      VALID_SOCIAL_ACCOUNTS.includes(account as SocialAccount)
+    );
+  }
+
+  if (selectedAccounts && VALID_SOCIAL_ACCOUNTS.includes(selectedAccounts as SocialAccount)) {
+    return [selectedAccounts as SocialAccount];
+  }
+
+  return [];
+};
+
+export const buildWebhookPayload = (params: BuildWebhookPayloadParams): Record<string, unknown> => {
+  const {
+    postType,
+    selectedAccounts,
+    scheduleType,
+    scheduledAt,
+    imageInstructions,
+    submittedAt,
+    topic,
+    content,
+    mediaType,
+    mediaSource,
+    mediaUrl,
+    manualExternalLink,
+    blogUrl,
+    blogMediaType,
+    blogMediaSource,
+    blogMediaUrl,
+    blogExternalLink,
+    youtubeUrl,
+    summaryFocus,
+    youtubeMediaType,
+    youtubeMediaSource,
+    youtubeMediaUrl,
+    externalLink,
+    uploadedMediaBase64,
+  } = params;
+
+  const base = {
+    postType,
+    accounts: ensureAccountsArray(selectedAccounts),
+    scheduleType,
+    scheduledAt,
+    imageInstructions: imageInstructions.trim(),
+    submittedAt,
+  };
+
+  if (postType === "manual") {
+    const resolvedMediaUrl =
+      mediaType === "text_only"
+        ? ""
+        : mediaSource === "url"
+        ? mediaUrl.trim()
+        : uploadedMediaBase64;
+
+    return {
+      ...base,
+      topic: topic.trim(),
+      content: content.trim(),
+      mediaType,
+      mediaUrl: resolvedMediaUrl,
+      externalLink: manualExternalLink.trim(),
+    };
+  }
+
+  if (postType === "blog") {
+    const resolvedMediaUrl =
+      blogMediaType === "text_only"
+        ? ""
+        : blogMediaSource === "url"
+        ? blogMediaUrl.trim()
+        : uploadedMediaBase64;
+
+    return {
+      ...base,
+      blogUrl: blogUrl.trim(),
+      mediaType: blogMediaType,
+      mediaUrl: resolvedMediaUrl,
+      externalLink: blogExternalLink.trim(),
+    };
+  }
+
+  const resolvedMediaUrl =
+    youtubeMediaType === "text_only"
+      ? ""
+      : youtubeMediaSource === "url"
+      ? youtubeMediaUrl.trim()
+      : uploadedMediaBase64;
+
+  return {
+    ...base,
+    youtubeUrl: youtubeUrl.trim(),
+    summaryFocus: summaryFocus.trim(),
+    mediaType: youtubeMediaType,
+    externalLink: externalLink.trim(),
+    mediaUrl: resolvedMediaUrl,
+  };
+};
+
 const PostFlowForm = () => {
   const [postType, setPostType] = useState<PostType>("manual");
   const [topic, setTopic] = useState("");
@@ -193,23 +327,6 @@ const PostFlowForm = () => {
       ? `${format(scheduledDate, "yyyy-MM-dd")}T${scheduledTime}:00`
       : null;
 
-    const accountsArray: SocialAccount[] = Array.isArray(selectedAccounts)
-      ? selectedAccounts.filter((account): account is SocialAccount => Boolean(account))
-      : selectedAccounts
-      ? [selectedAccounts]
-      : [];
-
-    const base = {
-      postType,
-      accounts: accountsArray,
-      scheduleType: scheduleEnabled ? "scheduled" : "now",
-      scheduledAt,
-      imageInstructions: imageInstructions.trim(),
-      submittedAt: new Date().toISOString(),
-    };
-
-    let payload: Record<string, unknown> = base;
-
     try {
       const uploadFile = postType === "manual" && mediaSource === "upload" && mediaFile
         ? mediaFile
@@ -221,54 +338,32 @@ const PostFlowForm = () => {
 
       const uploadedMediaBase64 = uploadFile ? await fileToBase64(uploadFile) : "";
 
-      if (postType === "manual") {
-        const finalMediaUrl =
-          mediaType === "text_only"
-            ? ""
-            : mediaSource === "url"
-            ? mediaUrl.trim()
-            : uploadedMediaBase64;
-
-        payload = {
-          ...base,
-          topic: topic.trim(),
-          content: content.trim(),
-          mediaType,
-          mediaUrl: finalMediaUrl,
-          externalLink: manualExternalLink.trim(),
-        };
-      } else if (postType === "blog") {
-        const finalMediaUrl =
-          blogMediaType === "text_only"
-            ? ""
-            : blogMediaSource === "url"
-            ? blogMediaUrl.trim()
-            : uploadedMediaBase64;
-
-        payload = {
-          ...base,
-          blogUrl: blogUrl.trim(),
-          mediaType: blogMediaType,
-          mediaUrl: finalMediaUrl,
-          externalLink: blogExternalLink.trim(),
-        };
-      } else {
-        const finalMediaUrl =
-          youtubeMediaType === "text_only"
-            ? ""
-            : youtubeMediaSource === "url"
-            ? youtubeMediaUrl.trim()
-            : uploadedMediaBase64;
-
-        payload = {
-          ...base,
-          youtubeUrl: youtubeUrl.trim(),
-          summaryFocus: summaryFocus.trim(),
-          mediaType: youtubeMediaType,
-          externalLink: externalLink.trim(),
-          mediaUrl: finalMediaUrl,
-        };
-      }
+      const payload = buildWebhookPayload({
+        postType,
+        selectedAccounts,
+        scheduleType: scheduleEnabled ? "scheduled" : "now",
+        scheduledAt,
+        imageInstructions,
+        submittedAt: new Date().toISOString(),
+        topic,
+        content,
+        mediaType,
+        mediaSource,
+        mediaUrl,
+        manualExternalLink,
+        blogUrl,
+        blogMediaType,
+        blogMediaSource,
+        blogMediaUrl,
+        blogExternalLink,
+        youtubeUrl,
+        summaryFocus,
+        youtubeMediaType,
+        youtubeMediaSource,
+        youtubeMediaUrl,
+        externalLink,
+        uploadedMediaBase64,
+      });
 
       const res = await fetch(WEBHOOK_URL, {
         method: "POST",
