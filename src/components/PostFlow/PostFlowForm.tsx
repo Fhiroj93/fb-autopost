@@ -166,7 +166,14 @@ const PostFlowForm = () => {
   const fileToBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
+      reader.onload = () => {
+        const result = reader.result as string;
+        // Strip data URI prefix to get raw base64
+        const raw = result.includes(",") && result.startsWith("data:")
+          ? result.split(",")[1]
+          : result;
+        resolve(raw);
+      };
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
@@ -218,35 +225,20 @@ const PostFlowForm = () => {
         : null;
 
       if (uploadFile) {
-        const formData = new FormData();
-        // Add all payload fields to FormData
-        for (const [key, value] of Object.entries(payload)) {
-          if (key === "mediaUrl") continue; // skip URL when file upload is used
-
-          if (Array.isArray(value)) {
-            formData.append(key, JSON.stringify(value));
-            continue;
-          }
-
-          if (value !== null && value !== undefined) {
-            formData.append(key, String(value));
-          }
-        }
-        formData.append("mediaFile", uploadFile);
-        formData.append("mediaFileName", uploadFile.name);
-        formData.append("mediaFileMimeType", uploadFile.type);
-
-        res = await fetch(WEBHOOK_URL, {
-          method: "POST",
-          body: formData,
-        });
-      } else {
-        res = await fetch(WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+        const base64Data = await fileToBase64(uploadFile);
+        payload = {
+          ...payload,
+          mediaFile: base64Data,
+          mediaFileName: uploadFile.name,
+          mediaFileMimeType: uploadFile.type,
+        };
       }
+
+      res = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
       if (!res.ok) throw new Error("Request failed");
 
