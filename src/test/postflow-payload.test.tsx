@@ -23,14 +23,11 @@ describe("PostFlow payload", () => {
   const originalFileReader = global.FileReader;
 
   beforeEach(() => {
-    vi.useFakeTimers();
     global.fetch = vi.fn(() => createMockResponse()) as typeof fetch;
     global.FileReader = MockFileReader as unknown as typeof FileReader;
   });
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
-    vi.useRealTimers();
     global.fetch = originalFetch;
     global.FileReader = originalFileReader;
     vi.restoreAllMocks();
@@ -48,7 +45,7 @@ describe("PostFlow payload", () => {
     const file = new File(["fake"], "test.png", { type: "image/png" });
     fireEvent.change(fileInput, { target: { files: [file] } });
 
-    fireEvent.click(screen.getByRole("button", { name: /Post Now/i }));
+    fireEvent.click(container.querySelector("button.btn-gold") as HTMLButtonElement);
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
     const fetchBody = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string;
@@ -73,7 +70,7 @@ describe("PostFlow payload", () => {
     const file = new File(["fake"], "test.png", { type: "image/png" });
     fireEvent.change(fileInput, { target: { files: [file] } });
 
-    fireEvent.click(screen.getByRole("button", { name: /Post Now/i }));
+    fireEvent.click(container.querySelector("button.btn-gold") as HTMLButtonElement);
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
     const fetchBody = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string;
@@ -87,7 +84,7 @@ describe("PostFlow payload", () => {
   });
 
   it("youtube url sends accounts array and mediaUrl as provided link", async () => {
-    render(<PostFlowForm />);
+    const { container } = render(<PostFlowForm />);
 
     fireEvent.click(screen.getByRole("button", { name: /YouTube/i }));
     fireEvent.click(screen.getByRole("button", { name: /Everyday/i }));
@@ -95,7 +92,7 @@ describe("PostFlow payload", () => {
     fireEvent.click(screen.getByRole("button", { name: /URL/i }));
     fireEvent.change(screen.getByPlaceholderText("https://example.com/image.jpg"), { target: { value: "https://example.com/pic.jpg" } });
 
-    fireEvent.click(screen.getByRole("button", { name: /Post Now/i }));
+    fireEvent.click(container.querySelector("button.btn-gold") as HTMLButtonElement);
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
     const fetchBody = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string;
