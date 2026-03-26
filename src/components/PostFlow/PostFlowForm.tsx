@@ -166,7 +166,14 @@ const PostFlowForm = () => {
   const fileToBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
+      reader.onload = () => {
+        const result = reader.result as string;
+        // Strip data URI prefix to get raw base64
+        const raw = result.includes(",") && result.startsWith("data:")
+          ? result.split(",")[1]
+          : result;
+        resolve(raw);
+      };
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
