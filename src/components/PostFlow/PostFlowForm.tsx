@@ -224,9 +224,7 @@ const PostFlowForm = () => {
           if (key === "mediaUrl") continue; // skip URL when file upload is used
 
           if (Array.isArray(value)) {
-            value.forEach((item) => {
-              formData.append(`${key}[]`, String(item));
-            });
+            formData.append(key, JSON.stringify(value));
             continue;
           }
 
