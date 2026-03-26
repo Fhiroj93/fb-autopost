@@ -1,107 +1,115 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import PostFlowForm from "@/components/PostFlow/PostFlowForm";
-
-const createMockResponse = () =>
-  Promise.resolve({
-    ok: true,
-  } as Response);
-
-class MockFileReader {
-  result: string | ArrayBuffer | null = null;
-  onload: null | (() => void) = null;
-  onerror: null | (() => void) = null;
-
-  readAsDataURL() {
-    this.result = "data:image/png;base64,QUJDREVGRw==";
-    this.onload?.();
-  }
-}
+import { describe, expect, it } from "vitest";
+import { buildWebhookPayload, ensureAccountsArray } from "@/components/PostFlow/PostFlowForm";
 
 describe("PostFlow payload", () => {
-  const originalFetch = global.fetch;
-  const originalFileReader = global.FileReader;
-
-  beforeEach(() => {
-    global.fetch = vi.fn(() => createMockResponse()) as typeof fetch;
-    global.FileReader = MockFileReader as unknown as typeof FileReader;
+  it("always normalizes selected accounts into an array", () => {
+    expect(ensureAccountsArray(["everyday"])) .toEqual(["everyday"]);
+    expect(ensureAccountsArray("nkr")).toEqual(["nkr"]);
+    expect(ensureAccountsArray(null)).toEqual([]);
   });
 
-  afterEach(() => {
-    global.fetch = originalFetch;
-    global.FileReader = originalFileReader;
-    vi.restoreAllMocks();
-  });
-
-  it("manual upload sends accounts array and base64 in mediaUrl only", async () => {
-    const { container } = render(<PostFlowForm />);
-
-    fireEvent.click(screen.getByRole("button", { name: /Everyday/i }));
-    fireEvent.change(screen.getByPlaceholderText("Post topic"), { target: { value: "Topic" } });
-    fireEvent.change(screen.getByPlaceholderText("Post content..."), { target: { value: "This is long enough content." } });
-    fireEvent.click(screen.getByRole("button", { name: /Image/i }));
-
-    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-    const file = new File(["fake"], "test.png", { type: "image/png" });
-    fireEvent.change(fileInput, { target: { files: [file] } });
-
-    fireEvent.click(container.querySelector("button.btn-gold") as HTMLButtonElement);
-
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
-    const fetchBody = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string;
-    const payload = JSON.parse(fetchBody);
+  it("manual upload puts base64 in mediaUrl and keeps accounts as array", () => {
+    const payload = buildWebhookPayload({
+      postType: "manual",
+      selectedAccounts: ["everyday"],
+      scheduleType: "now",
+      scheduledAt: null,
+      imageInstructions: "",
+      submittedAt: "2026-03-26T00:00:00.000Z",
+      topic: "Topic",
+      content: "Content",
+      mediaType: "image_url",
+      mediaSource: "upload",
+      mediaUrl: "",
+      manualExternalLink: "",
+      blogUrl: "",
+      blogMediaType: "text_only",
+      blogMediaSource: "upload",
+      blogMediaUrl: "",
+      blogExternalLink: "",
+      youtubeUrl: "",
+      summaryFocus: "",
+      youtubeMediaType: "text_only",
+      youtubeMediaSource: "upload",
+      youtubeMediaUrl: "",
+      externalLink: "",
+      uploadedMediaBase64: "QUJDREVGRw==",
+    });
 
     expect(payload.accounts).toEqual(["everyday"]);
     expect(payload.mediaUrl).toBe("QUJDREVGRw==");
-    expect(payload.mediaFile).toBeUndefined();
-    expect(payload.mediaFileName).toBeUndefined();
-    expect(payload.mediaFileMimeType).toBeUndefined();
+    expect(payload).not.toHaveProperty("mediaFile");
+    expect(payload).not.toHaveProperty("mediaFileName");
+    expect(payload).not.toHaveProperty("mediaFileMimeType");
   });
 
-  it("blog upload sends accounts array and base64 in mediaUrl only", async () => {
-    const { container } = render(<PostFlowForm />);
-
-    fireEvent.click(screen.getByRole("button", { name: /Blog/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Everyday/i }));
-    fireEvent.change(screen.getByPlaceholderText("Blog URL"), { target: { value: "https://example.com/blog" } });
-    fireEvent.click(screen.getByRole("button", { name: /Image/i }));
-
-    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-    const file = new File(["fake"], "test.png", { type: "image/png" });
-    fireEvent.change(fileInput, { target: { files: [file] } });
-
-    fireEvent.click(container.querySelector("button.btn-gold") as HTMLButtonElement);
-
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
-    const fetchBody = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string;
-    const payload = JSON.parse(fetchBody);
+  it("blog upload puts base64 in mediaUrl and keeps accounts as array", () => {
+    const payload = buildWebhookPayload({
+      postType: "blog",
+      selectedAccounts: ["everyday"],
+      scheduleType: "now",
+      scheduledAt: null,
+      imageInstructions: "",
+      submittedAt: "2026-03-26T00:00:00.000Z",
+      topic: "",
+      content: "",
+      mediaType: "text_only",
+      mediaSource: "upload",
+      mediaUrl: "",
+      manualExternalLink: "",
+      blogUrl: "https://example.com/post",
+      blogMediaType: "image",
+      blogMediaSource: "upload",
+      blogMediaUrl: "",
+      blogExternalLink: "",
+      youtubeUrl: "",
+      summaryFocus: "",
+      youtubeMediaType: "text_only",
+      youtubeMediaSource: "upload",
+      youtubeMediaUrl: "",
+      externalLink: "",
+      uploadedMediaBase64: "QUJDREVGRw==",
+    });
 
     expect(payload.accounts).toEqual(["everyday"]);
     expect(payload.mediaUrl).toBe("QUJDREVGRw==");
-    expect(payload.mediaFile).toBeUndefined();
-    expect(payload.mediaFileName).toBeUndefined();
-    expect(payload.mediaFileMimeType).toBeUndefined();
+    expect(payload).not.toHaveProperty("mediaFile");
+    expect(payload).not.toHaveProperty("mediaFileName");
+    expect(payload).not.toHaveProperty("mediaFileMimeType");
   });
 
-  it("youtube url sends accounts array and mediaUrl as provided link", async () => {
-    const { container } = render(<PostFlowForm />);
-
-    fireEvent.click(screen.getByRole("button", { name: /YouTube/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Everyday/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Image/i }));
-    fireEvent.click(screen.getByRole("button", { name: /URL/i }));
-    fireEvent.change(screen.getByPlaceholderText("https://example.com/image.jpg"), { target: { value: "https://example.com/pic.jpg" } });
-
-    fireEvent.click(container.querySelector("button.btn-gold") as HTMLButtonElement);
-
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
-    const fetchBody = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string;
-    const payload = JSON.parse(fetchBody);
+  it("youtube url keeps link in mediaUrl and keeps accounts as array", () => {
+    const payload = buildWebhookPayload({
+      postType: "youtube",
+      selectedAccounts: ["everyday"],
+      scheduleType: "now",
+      scheduledAt: null,
+      imageInstructions: "",
+      submittedAt: "2026-03-26T00:00:00.000Z",
+      topic: "",
+      content: "",
+      mediaType: "text_only",
+      mediaSource: "upload",
+      mediaUrl: "",
+      manualExternalLink: "",
+      blogUrl: "",
+      blogMediaType: "text_only",
+      blogMediaSource: "upload",
+      blogMediaUrl: "",
+      blogExternalLink: "",
+      youtubeUrl: "",
+      summaryFocus: "",
+      youtubeMediaType: "image",
+      youtubeMediaSource: "url",
+      youtubeMediaUrl: "https://example.com/pic.jpg",
+      externalLink: "",
+      uploadedMediaBase64: "",
+    });
 
     expect(payload.accounts).toEqual(["everyday"]);
     expect(payload.mediaUrl).toBe("https://example.com/pic.jpg");
-    expect(payload.mediaFile).toBeUndefined();
-    expect(payload.mediaFileName).toBeUndefined();
-    expect(payload.mediaFileMimeType).toBeUndefined();
+    expect(payload).not.toHaveProperty("mediaFile");
+    expect(payload).not.toHaveProperty("mediaFileName");
+    expect(payload).not.toHaveProperty("mediaFileMimeType");
   });
 });
