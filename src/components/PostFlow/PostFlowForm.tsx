@@ -170,10 +170,13 @@ export const buildWebhookPayload = (params: BuildWebhookPayloadParams): Record<s
         ? blogMediaUrl.trim()
         : uploadedMediaBase64;
 
+    const normalizedMediaType: MediaType =
+      blogMediaType === "image" ? "image_url" : blogMediaType === "video" ? "video_url" : "text_only";
+
     return {
       ...base,
       blogUrl: blogUrl.trim(),
-      mediaType: blogMediaType,
+      mediaType: normalizedMediaType,
       mediaUrl: resolvedMediaUrl,
       externalLink: blogExternalLink.trim(),
     };
@@ -186,11 +189,14 @@ export const buildWebhookPayload = (params: BuildWebhookPayloadParams): Record<s
       ? youtubeMediaUrl.trim()
       : uploadedMediaBase64;
 
+  const normalizedMediaType: MediaType =
+    youtubeMediaType === "image" ? "image_url" : youtubeMediaType === "video" ? "video_url" : "text_only";
+
   return {
     ...base,
     youtubeUrl: youtubeUrl.trim(),
     summaryFocus: summaryFocus.trim(),
-    mediaType: youtubeMediaType,
+    mediaType: normalizedMediaType,
     externalLink: externalLink.trim(),
     mediaUrl: resolvedMediaUrl,
   };
@@ -302,11 +308,8 @@ const PostFlowForm = () => {
       const reader = new FileReader();
       reader.onload = () => {
         const result = reader.result as string;
-        // Strip data URI prefix to get raw base64
-        const raw = result.includes(",") && result.startsWith("data:")
-          ? result.split(",")[1]
-          : result;
-        resolve(raw.replace(/\s/g, ""));
+        // Keep full data URI (e.g. data:image/png;base64,iVBOR...)
+        resolve(result);
       };
       reader.onerror = reject;
       reader.readAsDataURL(file);
