@@ -33,11 +33,11 @@ describe("PostFlow payload", () => {
       youtubeMediaSource: "upload",
       youtubeMediaUrl: "",
       externalLink: "",
-      uploadedMediaBase64: "QUJDREVGRw==",
+      uploadedMediaBase64: "data:image/png;base64,QUJDREVGRw==",
     });
 
     expect(payload.accounts).toEqual(["everyday"]);
-    expect(payload.mediaUrl).toBe("QUJDREVGRw==");
+    expect(payload.mediaUrl).toBe("data:image/png;base64,QUJDREVGRw==");
     expect(payload).not.toHaveProperty("mediaFile");
     expect(payload).not.toHaveProperty("mediaFileName");
     expect(payload).not.toHaveProperty("mediaFileMimeType");
@@ -68,11 +68,11 @@ describe("PostFlow payload", () => {
       youtubeMediaSource: "upload",
       youtubeMediaUrl: "",
       externalLink: "",
-      uploadedMediaBase64: "QUJDREVGRw==",
+      uploadedMediaBase64: "data:image/jpeg;base64,QUJDREVGRw==",
     });
 
     expect(payload.accounts).toEqual(["everyday"]);
-    expect(payload.mediaUrl).toBe("QUJDREVGRw==");
+    expect(payload.mediaUrl).toBe("data:image/jpeg;base64,QUJDREVGRw==");
     expect(payload).not.toHaveProperty("mediaFile");
     expect(payload).not.toHaveProperty("mediaFileName");
     expect(payload).not.toHaveProperty("mediaFileMimeType");
