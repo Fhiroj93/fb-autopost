@@ -37,7 +37,6 @@ const MEDIA_TYPES = [
 const BLOG_MEDIA_TYPES = [
   { label: "📄 Text Only", value: "text_only" },
   { label: "🖼️ Image", value: "image" },
-  { label: "🎥 Video", value: "video" },
 ];
 
 const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
