@@ -764,6 +764,32 @@ const PostFlowForm = () => {
                             <input className={fieldCls("externalLink")} placeholder="External link" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} disabled={loading} />
                           </div>
                         </div>
+
+                        <div>
+                          {sectionLabel("AI Content")}
+                          <div className="flex items-center justify-between p-3 rounded-xl border" style={{ background: "hsla(222, 30%, 14%, 0.6)", borderColor: "hsla(220, 14%, 30%, 0.4)" }}>
+                            <div>
+                              <p className="text-sm font-medium text-foreground">🤖 AI Generated</p>
+                              <p className="text-xs text-muted-foreground">Let AI create or enhance your content</p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={loading}
+                              onClick={() => setAiToggle(!aiToggle)}
+                              className={cn(
+                                "relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200",
+                                aiToggle ? "bg-primary" : "bg-input"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "pointer-events-none block h-6 w-6 rounded-full bg-background shadow-lg transition-transform duration-200",
+                                  aiToggle ? "translate-x-5" : "translate-x-0"
+                                )}
+                              />
+                            </button>
+                          </div>
+                        </div>
                       </>
                     )}
 
