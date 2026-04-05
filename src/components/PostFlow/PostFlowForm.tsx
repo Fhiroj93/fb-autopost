@@ -346,7 +346,7 @@ const PostFlowForm = () => {
 
       const uploadedMediaBase64 = uploadFile ? await fileToBase64(uploadFile) : "";
 
-      const payload = buildWebhookPayload({
+      const basePayload = buildWebhookPayload({
         postType,
         selectedAccounts,
         scheduleType: scheduleEnabled ? "scheduled" : "now",
@@ -372,6 +372,10 @@ const PostFlowForm = () => {
         externalLink,
         uploadedMediaBase64,
       });
+
+      const payload = (postType === "manual" || postType === "youtube")
+        ? { ...basePayload, aiGenerated: aiToggle }
+        : basePayload;
 
       const res = await fetch(WEBHOOK_URL, {
         method: "POST",
