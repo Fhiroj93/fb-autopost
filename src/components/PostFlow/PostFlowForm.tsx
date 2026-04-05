@@ -18,7 +18,7 @@ type SocialAccount = "everyday" | "nkr" | "linkedin";
 
 const SOCIAL_ACCOUNTS: { label: string; value: SocialAccount }[] = [
   { label: "📘 Everyday", value: "everyday" },
-  { label: "⚡ NKR", value: "nkr" },
+  { label: "⚡ Keto", value: "nkr" },
   { label: "💼 LinkedIn", value: "linkedin" },
 ];
 
@@ -228,6 +228,7 @@ const PostFlowForm = () => {
   const [manualExternalLink, setManualExternalLink] = useState("");
   const [blogExternalLink, setBlogExternalLink] = useState("");
   const [selectedAccounts, setSelectedAccounts] = useState<SocialAccount[]>([]);
+  const [aiToggle, setAiToggle] = useState<boolean>(false);
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -266,6 +267,10 @@ const PostFlowForm = () => {
 
     if (selectedAccounts.length === 0) e.accounts = "Select at least one account";
 
+    if ((postType === "manual" || postType === "youtube") && aiToggle === undefined) {
+      e.aiToggle = "Please select AI option";
+    }
+
     if (scheduleEnabled) {
       if (!scheduledDate || !scheduledTime) {
         e.schedule = "Please select a date and time";
@@ -291,6 +296,7 @@ const PostFlowForm = () => {
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
     setSummaryFocus(""); setExternalLink(""); setManualExternalLink(""); setBlogExternalLink(""); setSelectedAccounts([]);
+    setAiToggle(false);
     setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null); setBlogMediaType("text_only");
     setYoutubeMediaSource("upload"); setYoutubeMediaUrl(""); setYoutubeMediaFile(null); setYoutubeMediaType("text_only");
     setErrors({});
@@ -340,7 +346,7 @@ const PostFlowForm = () => {
 
       const uploadedMediaBase64 = uploadFile ? await fileToBase64(uploadFile) : "";
 
-      const payload = buildWebhookPayload({
+      const basePayload = buildWebhookPayload({
         postType,
         selectedAccounts,
         scheduleType: scheduleEnabled ? "scheduled" : "now",
@@ -366,6 +372,10 @@ const PostFlowForm = () => {
         externalLink,
         uploadedMediaBase64,
       });
+
+      const payload = (postType === "manual" || postType === "youtube")
+        ? { ...basePayload, aiGenerated: aiToggle }
+        : basePayload;
 
       const res = await fetch(WEBHOOK_URL, {
         method: "POST",
@@ -637,6 +647,32 @@ const PostFlowForm = () => {
                             <input className={fieldCls("manualExternalLink")} placeholder="External link" value={manualExternalLink} onChange={(e) => setManualExternalLink(e.target.value)} disabled={loading} />
                           </div>
                         </div>
+
+                        <div>
+                          {sectionLabel("AI Content")}
+                          <div className="flex items-center justify-between p-3 rounded-xl border" style={{ background: "hsla(222, 30%, 14%, 0.6)", borderColor: "hsla(220, 14%, 30%, 0.4)" }}>
+                            <div>
+                              <p className="text-sm font-medium text-foreground">🤖 AI Generated</p>
+                              <p className="text-xs text-muted-foreground">Let AI create or enhance your content</p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={loading}
+                              onClick={() => setAiToggle(!aiToggle)}
+                              className={cn(
+                                "relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200",
+                                aiToggle ? "bg-primary" : "bg-input"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "pointer-events-none block h-6 w-6 rounded-full bg-background shadow-lg transition-transform duration-200",
+                                  aiToggle ? "translate-x-5" : "translate-x-0"
+                                )}
+                              />
+                            </button>
+                          </div>
+                        </div>
                       </>
                     )}
 
@@ -726,6 +762,32 @@ const PostFlowForm = () => {
                           <div>
                             {label("External Link", false)}
                             <input className={fieldCls("externalLink")} placeholder="External link" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} disabled={loading} />
+                          </div>
+                        </div>
+
+                        <div>
+                          {sectionLabel("AI Content")}
+                          <div className="flex items-center justify-between p-3 rounded-xl border" style={{ background: "hsla(222, 30%, 14%, 0.6)", borderColor: "hsla(220, 14%, 30%, 0.4)" }}>
+                            <div>
+                              <p className="text-sm font-medium text-foreground">🤖 AI Generated</p>
+                              <p className="text-xs text-muted-foreground">Let AI create or enhance your content</p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={loading}
+                              onClick={() => setAiToggle(!aiToggle)}
+                              className={cn(
+                                "relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200",
+                                aiToggle ? "bg-primary" : "bg-input"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "pointer-events-none block h-6 w-6 rounded-full bg-background shadow-lg transition-transform duration-200",
+                                  aiToggle ? "translate-x-5" : "translate-x-0"
+                                )}
+                              />
+                            </button>
                           </div>
                         </div>
                       </>
