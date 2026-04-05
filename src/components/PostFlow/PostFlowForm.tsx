@@ -267,6 +267,10 @@ const PostFlowForm = () => {
 
     if (selectedAccounts.length === 0) e.accounts = "Select at least one account";
 
+    if ((postType === "manual" || postType === "youtube") && aiToggle === undefined) {
+      e.aiToggle = "Please select AI option";
+    }
+
     if (scheduleEnabled) {
       if (!scheduledDate || !scheduledTime) {
         e.schedule = "Please select a date and time";
