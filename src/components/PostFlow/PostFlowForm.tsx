@@ -18,7 +18,7 @@ type SocialAccount = "everyday" | "nkr" | "linkedin";
 
 const SOCIAL_ACCOUNTS: { label: string; value: SocialAccount }[] = [
   { label: "📘 Everyday", value: "everyday" },
-  { label: "⚡ NKR", value: "nkr" },
+  { label: "⚡ Keto", value: "nkr" },
   { label: "💼 LinkedIn", value: "linkedin" },
 ];
 
