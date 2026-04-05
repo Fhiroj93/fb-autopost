@@ -228,6 +228,7 @@ const PostFlowForm = () => {
   const [manualExternalLink, setManualExternalLink] = useState("");
   const [blogExternalLink, setBlogExternalLink] = useState("");
   const [selectedAccounts, setSelectedAccounts] = useState<SocialAccount[]>([]);
+  const [aiToggle, setAiToggle] = useState<boolean>(false);
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
