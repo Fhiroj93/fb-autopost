@@ -14,12 +14,13 @@ type PostType = "manual" | "blog" | "youtube";
 type MediaType = "text_only" | "image_url" | "video_url";
 type MediaSource = "url" | "upload";
 type BlogMediaType = "text_only" | "image" | "video";
-type SocialAccount = "everyday" | "nkr" | "linkedin";
+type SocialAccount = "everyday" | "nkr" | "linkedin" | "Demo";
 
 const SOCIAL_ACCOUNTS: { label: string; value: SocialAccount }[] = [
   { label: "📘 Everyday", value: "everyday" },
   { label: "⚡ Keto", value: "nkr" },
   { label: "💼 LinkedIn", value: "linkedin" },
+  { label: "🎯 Demo", value: "Demo" },
 ];
 
 const POST_TYPES = [
@@ -88,7 +89,7 @@ type BuildWebhookPayloadParams = {
   uploadedMediaBase64: string;
 };
 
-const VALID_SOCIAL_ACCOUNTS: SocialAccount[] = ["everyday", "nkr", "linkedin"];
+const VALID_SOCIAL_ACCOUNTS: SocialAccount[] = ["everyday", "nkr", "linkedin", "Demo"];
 
 export const ensureAccountsArray = (
   selectedAccounts: SocialAccount[] | SocialAccount | null | undefined
