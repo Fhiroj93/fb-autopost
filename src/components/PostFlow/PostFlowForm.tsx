@@ -89,7 +89,7 @@ type BuildWebhookPayloadParams = {
   uploadedMediaBase64: string;
 };
 
-const VALID_SOCIAL_ACCOUNTS: SocialAccount[] = ["everyday", "nkr", "linkedin"];
+const VALID_SOCIAL_ACCOUNTS: SocialAccount[] = ["everyday", "nkr", "linkedin", "Demo"];
 
 export const ensureAccountsArray = (
   selectedAccounts: SocialAccount[] | SocialAccount | null | undefined
