@@ -230,6 +230,8 @@ const PostFlowForm = () => {
   const [blogExternalLink, setBlogExternalLink] = useState("");
   const [selectedAccounts, setSelectedAccounts] = useState<SocialAccount[]>([]);
   const [aiToggle, setAiToggle] = useState<boolean>(false);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -267,6 +269,7 @@ const PostFlowForm = () => {
     // YouTube no longer requires URL
 
     if (selectedAccounts.length === 0) e.accounts = "Select at least one account";
+    if (!password.trim()) e.password = "Password is required";
 
     if ((postType === "manual" || postType === "youtube") && aiToggle === undefined) {
       e.aiToggle = "Please select AI option";
@@ -284,7 +287,7 @@ const PostFlowForm = () => {
     }
 
     return e;
-  }, [postType, topic, content, mediaType, mediaSource, mediaUrl, mediaFile, blogUrl, scheduleEnabled, scheduledDate, scheduledTime, selectedAccounts]);
+  }, [postType, topic, content, mediaType, mediaSource, mediaUrl, mediaFile, blogUrl, scheduleEnabled, scheduledDate, scheduledTime, selectedAccounts, password]);
 
   const scrollToError = () => {
     const firstErr = formRef.current?.querySelector(".error-msg");
@@ -298,6 +301,7 @@ const PostFlowForm = () => {
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
     setSummaryFocus(""); setExternalLink(""); setManualExternalLink(""); setBlogExternalLink(""); setSelectedAccounts([]);
     setAiToggle(false);
+    setPassword(""); setShowPassword(false);
     setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null); setBlogMediaType("text_only");
     setYoutubeMediaSource("upload"); setYoutubeMediaUrl(""); setYoutubeMediaFile(null); setYoutubeMediaType("text_only");
     setErrors({});
@@ -374,9 +378,11 @@ const PostFlowForm = () => {
         uploadedMediaBase64,
       });
 
-      const payload = (postType === "manual" || postType === "youtube")
+      const withAi = (postType === "manual" || postType === "youtube")
         ? { ...basePayload, aiGenerated: aiToggle }
         : basePayload;
+
+      const payload = { ...withAi, password: password.trim() };
 
       const res = await fetch(WEBHOOK_URL, {
         method: "POST",
@@ -847,6 +853,32 @@ const PostFlowForm = () => {
                         )}
                       </AnimatePresence>
                       {renderError("schedule")}
+                    </div>
+
+                    {/* === PASSWORD === */}
+                    <div>
+                      {sectionLabel("Authentication")}
+                      <div>
+                        {label("Password")}
+                        <div className="relative">
+                          <input
+                            type={showPassword ? "text" : "password"}
+                            className={fieldCls("password")}
+                            placeholder="Enter password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            disabled={loading}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            {showPassword ? "🙈 Hide" : "👁️ Show"}
+                          </button>
+                        </div>
+                        {renderError("password")}
+                      </div>
                     </div>
 
                     {/* === SUBMIT === */}
