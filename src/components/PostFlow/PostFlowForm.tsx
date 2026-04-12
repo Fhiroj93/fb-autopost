@@ -206,6 +206,10 @@ export const buildWebhookPayload = (params: BuildWebhookPayloadParams): Record<s
   };
 };
 
+const INITIAL_LINK_OPTIONS = [
+  { label: "🔗 https://example.com", value: "https://example.com" },
+];
+
 const PostFlowForm = () => {
   const [postType, setPostType] = useState<PostType>("manual");
   const [topic, setTopic] = useState("");
@@ -237,6 +241,9 @@ const PostFlowForm = () => {
   const [aiToggle, setAiToggle] = useState<boolean>(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [linkOptions, setLinkOptions] = useState(INITIAL_LINK_OPTIONS);
+  const [addingNewLink, setAddingNewLink] = useState<"manual" | "blog" | "youtube" | null>(null);
+  const [newLinkValue, setNewLinkValue] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
