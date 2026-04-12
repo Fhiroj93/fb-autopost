@@ -16,11 +16,15 @@ type MediaSource = "url" | "upload";
 type BlogMediaType = "text_only" | "image" | "video";
 type SocialAccount = "everyday" | "nkr" | "linkedin" | "Demo";
 
-const SOCIAL_ACCOUNTS: { label: string; value: SocialAccount }[] = [
+const PAGE_OPTIONS: { label: string; value: SocialAccount }[] = [
   { label: "📘 Everyday", value: "everyday" },
   { label: "⚡ Keto", value: "nkr" },
-  { label: "💼 LinkedIn", value: "linkedin" },
   { label: "🎯 Demo", value: "Demo" },
+];
+
+const LINKEDIN_OPTIONS: { label: string; value: string }[] = [
+  { label: "💼 lnkd1", value: "lnkd1" },
+  { label: "💼 lnkd2", value: "lnkd2" },
 ];
 
 const POST_TYPES = [
@@ -228,7 +232,8 @@ const PostFlowForm = () => {
   const [externalLink, setExternalLink] = useState("");
   const [manualExternalLink, setManualExternalLink] = useState("");
   const [blogExternalLink, setBlogExternalLink] = useState("");
-  const [selectedAccounts, setSelectedAccounts] = useState<SocialAccount[]>([]);
+  const [selectedPage, setSelectedPage] = useState<SocialAccount | "">("");
+  const [selectedLinkedin, setSelectedLinkedin] = useState<string>("");
   const [aiToggle, setAiToggle] = useState<boolean>(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -268,7 +273,7 @@ const PostFlowForm = () => {
 
     // YouTube no longer requires URL
 
-    if (selectedAccounts.length === 0) e.accounts = "Select at least one account";
+    if (!selectedPage && !selectedLinkedin) e.accounts = "Select at least one account";
     if (!password.trim()) e.password = "Password is required";
 
     if ((postType === "manual" || postType === "youtube") && aiToggle === undefined) {
@@ -287,7 +292,7 @@ const PostFlowForm = () => {
     }
 
     return e;
-  }, [postType, topic, content, mediaType, mediaSource, mediaUrl, mediaFile, blogUrl, scheduleEnabled, scheduledDate, scheduledTime, selectedAccounts, password]);
+  }, [postType, topic, content, mediaType, mediaSource, mediaUrl, mediaFile, blogUrl, scheduleEnabled, scheduledDate, scheduledTime, selectedPage, selectedLinkedin, password]);
 
   const scrollToError = () => {
     const firstErr = formRef.current?.querySelector(".error-msg");
@@ -299,7 +304,7 @@ const PostFlowForm = () => {
     setMediaFile(null); setMediaSource("upload"); setImageInstructions("");
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
-    setSummaryFocus(""); setExternalLink(""); setManualExternalLink(""); setBlogExternalLink(""); setSelectedAccounts([]);
+    setSummaryFocus(""); setExternalLink(""); setManualExternalLink(""); setBlogExternalLink(""); setSelectedPage(""); setSelectedLinkedin("");
     setAiToggle(false);
     setPassword(""); setShowPassword(false);
     setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null); setBlogMediaType("text_only");
@@ -350,6 +355,11 @@ const PostFlowForm = () => {
         : null;
 
       const uploadedMediaBase64 = uploadFile ? await fileToBase64(uploadFile) : "";
+
+      const selectedAccounts: SocialAccount[] = [
+        ...(selectedPage ? [selectedPage as SocialAccount] : []),
+        ...(selectedLinkedin ? [selectedLinkedin as SocialAccount] : []),
+      ];
 
       const basePayload = buildWebhookPayload({
         postType,
@@ -543,30 +553,35 @@ const PostFlowForm = () => {
                 {/* Social Accounts */}
                 <div className="mb-8">
                   {sectionLabel("Post To")}
-                  <div className="flex flex-wrap gap-3">
-                    {SOCIAL_ACCOUNTS.map((acc) => {
-                      const active = selectedAccounts.includes(acc.value);
-                      return (
-                        <button
-                          key={acc.value}
-                          type="button"
-                          disabled={loading}
-                          onClick={() =>
-                            setSelectedAccounts((prev) =>
-                              active ? prev.filter((a) => a !== acc.value) : [...prev, acc.value]
-                            )
-                          }
-                          className={cn(
-                            "px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border",
-                            active
-                              ? "bg-primary/15 border-primary text-primary shadow-[0_0_12px_hsla(38,92%,50%,0.15)]"
-                              : "bg-card border-border/20 text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                          )}
-                        >
-                          {acc.label}
-                        </button>
-                      );
-                    })}
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="flex-1">
+                      {label("Page")}
+                      <select
+                        className={cn("input-field w-full", errors.accounts && !selectedPage && "invalid")}
+                        value={selectedPage}
+                        onChange={(e) => setSelectedPage(e.target.value as SocialAccount | "")}
+                        disabled={loading}
+                      >
+                        <option value="">Select page...</option>
+                        {PAGE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex-1">
+                      {label("LinkedIn", false)}
+                      <select
+                        className="input-field w-full"
+                        value={selectedLinkedin}
+                        onChange={(e) => setSelectedLinkedin(e.target.value)}
+                        disabled={loading}
+                      >
+                        <option value="">Select LinkedIn...</option>
+                        {LINKEDIN_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                   {renderError("accounts")}
                 </div>
