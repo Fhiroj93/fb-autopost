@@ -16,11 +16,15 @@ type MediaSource = "url" | "upload";
 type BlogMediaType = "text_only" | "image" | "video";
 type SocialAccount = "everyday" | "nkr" | "linkedin" | "Demo";
 
-const SOCIAL_ACCOUNTS: { label: string; value: SocialAccount }[] = [
+const PAGE_OPTIONS: { label: string; value: SocialAccount }[] = [
   { label: "📘 Everyday", value: "everyday" },
   { label: "⚡ Keto", value: "nkr" },
-  { label: "💼 LinkedIn", value: "linkedin" },
   { label: "🎯 Demo", value: "Demo" },
+];
+
+const LINKEDIN_OPTIONS: { label: string; value: string }[] = [
+  { label: "💼 lnkd1", value: "lnkd1" },
+  { label: "💼 lnkd2", value: "lnkd2" },
 ];
 
 const POST_TYPES = [
