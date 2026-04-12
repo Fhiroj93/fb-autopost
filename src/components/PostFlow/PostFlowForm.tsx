@@ -232,7 +232,8 @@ const PostFlowForm = () => {
   const [externalLink, setExternalLink] = useState("");
   const [manualExternalLink, setManualExternalLink] = useState("");
   const [blogExternalLink, setBlogExternalLink] = useState("");
-  const [selectedAccounts, setSelectedAccounts] = useState<SocialAccount[]>([]);
+  const [selectedPage, setSelectedPage] = useState<SocialAccount | "">("");
+  const [selectedLinkedin, setSelectedLinkedin] = useState<string>("");
   const [aiToggle, setAiToggle] = useState<boolean>(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -272,7 +273,7 @@ const PostFlowForm = () => {
 
     // YouTube no longer requires URL
 
-    if (selectedAccounts.length === 0) e.accounts = "Select at least one account";
+    if (!selectedPage && !selectedLinkedin) e.accounts = "Select at least one account";
     if (!password.trim()) e.password = "Password is required";
 
     if ((postType === "manual" || postType === "youtube") && aiToggle === undefined) {
@@ -291,7 +292,7 @@ const PostFlowForm = () => {
     }
 
     return e;
-  }, [postType, topic, content, mediaType, mediaSource, mediaUrl, mediaFile, blogUrl, scheduleEnabled, scheduledDate, scheduledTime, selectedAccounts, password]);
+  }, [postType, topic, content, mediaType, mediaSource, mediaUrl, mediaFile, blogUrl, scheduleEnabled, scheduledDate, scheduledTime, selectedPage, selectedLinkedin, password]);
 
   const scrollToError = () => {
     const firstErr = formRef.current?.querySelector(".error-msg");
@@ -303,7 +304,7 @@ const PostFlowForm = () => {
     setMediaFile(null); setMediaSource("upload"); setImageInstructions("");
     setScheduleEnabled(false);
     setScheduledDate(undefined); setScheduledTime("09:00"); setBlogUrl("");
-    setSummaryFocus(""); setExternalLink(""); setManualExternalLink(""); setBlogExternalLink(""); setSelectedAccounts([]);
+    setSummaryFocus(""); setExternalLink(""); setManualExternalLink(""); setBlogExternalLink(""); setSelectedPage(""); setSelectedLinkedin("");
     setAiToggle(false);
     setPassword(""); setShowPassword(false);
     setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null); setBlogMediaType("text_only");
