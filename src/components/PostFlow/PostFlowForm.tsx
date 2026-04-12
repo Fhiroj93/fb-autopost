@@ -206,6 +206,10 @@ export const buildWebhookPayload = (params: BuildWebhookPayloadParams): Record<s
   };
 };
 
+const INITIAL_LINK_OPTIONS = [
+  { label: "🔗 https://example.com", value: "https://example.com" },
+];
+
 const PostFlowForm = () => {
   const [postType, setPostType] = useState<PostType>("manual");
   const [topic, setTopic] = useState("");
@@ -237,6 +241,9 @@ const PostFlowForm = () => {
   const [aiToggle, setAiToggle] = useState<boolean>(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [linkOptions, setLinkOptions] = useState(INITIAL_LINK_OPTIONS);
+  const [addingNewLink, setAddingNewLink] = useState<"manual" | "blog" | "youtube" | null>(null);
+  const [newLinkValue, setNewLinkValue] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -309,6 +316,7 @@ const PostFlowForm = () => {
     setPassword(""); setShowPassword(false);
     setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null); setBlogMediaType("text_only");
     setYoutubeMediaSource("upload"); setYoutubeMediaUrl(""); setYoutubeMediaFile(null); setYoutubeMediaType("text_only");
+    setAddingNewLink(null); setNewLinkValue("");
     setErrors({});
   };
 
@@ -426,6 +434,81 @@ const PostFlowForm = () => {
     <label className="text-xs font-medium block mb-1.5" style={{ color: "hsl(215, 28%, 75%)" }}>
       {text} {required ? <span style={{ color: "hsl(38, 92%, 50%)" }}>*</span> : <span className="text-muted-foreground">(optional)</span>}
     </label>
+  );
+
+  const addNewLink = (section: "manual" | "blog" | "youtube") => {
+    const trimmed = newLinkValue.trim();
+    if (!trimmed) return;
+    if (!linkOptions.find((o) => o.value === trimmed)) {
+      setLinkOptions((prev) => [...prev, { label: `🔗 ${trimmed}`, value: trimmed }]);
+    }
+    if (section === "manual") setManualExternalLink(trimmed);
+    else if (section === "blog") setBlogExternalLink(trimmed);
+    else setExternalLink(trimmed);
+    setNewLinkValue("");
+    setAddingNewLink(null);
+  };
+
+  const renderExternalLinkDropdown = (
+    section: "manual" | "blog" | "youtube",
+    value: string,
+    setValue: (v: string) => void,
+    errorKey: string
+  ) => (
+    <div>
+      {label("External Link", false)}
+      {addingNewLink === section ? (
+        <div className="flex gap-2">
+          <input
+            className="input-field flex-1"
+            placeholder="https://example.com/new-link"
+            value={newLinkValue}
+            onChange={(e) => setNewLinkValue(e.target.value)}
+            disabled={loading}
+            autoFocus
+          />
+          <button
+            type="button"
+            onClick={() => addNewLink(section)}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary/15 border border-primary text-primary hover:bg-primary/25 transition-all"
+            disabled={loading}
+          >
+            ✓ Add
+          </button>
+          <button
+            type="button"
+            onClick={() => { setAddingNewLink(null); setNewLinkValue(""); }}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-card border border-border/20 text-muted-foreground hover:border-primary/40 transition-all"
+            disabled={loading}
+          >
+            ✕
+          </button>
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          <select
+            className={cn("input-field flex-1", errors[errorKey] && "invalid")}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            disabled={loading}
+          >
+            <option value="">No external link</option>
+            {linkOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => setAddingNewLink(section)}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary/15 border border-primary text-primary hover:bg-primary/25 transition-all whitespace-nowrap"
+            disabled={loading}
+          >
+            ＋ New
+          </button>
+        </div>
+      )}
+      {renderError(errorKey)}
+    </div>
   );
 
   const charCounter = (val: string, max: number) => (
@@ -664,10 +747,7 @@ const PostFlowForm = () => {
                         )}
                         <div>
                           {sectionLabel("External Link")}
-                          <div>
-                            {label("External Link", false)}
-                            <input className={fieldCls("manualExternalLink")} placeholder="External link" value={manualExternalLink} onChange={(e) => setManualExternalLink(e.target.value)} disabled={loading} />
-                          </div>
+                          {renderExternalLinkDropdown("manual", manualExternalLink, setManualExternalLink, "manualExternalLink")}
                         </div>
 
                         <div>
@@ -737,10 +817,7 @@ const PostFlowForm = () => {
 
                         <div>
                           {sectionLabel("External Link")}
-                          <div>
-                            {label("External Link", false)}
-                            <input className={fieldCls("blogExternalLink")} placeholder="External link" value={blogExternalLink} onChange={(e) => setBlogExternalLink(e.target.value)} disabled={loading} />
-                          </div>
+                          {renderExternalLinkDropdown("blog", blogExternalLink, setBlogExternalLink, "blogExternalLink")}
                         </div>
                       </>
                     )}
@@ -781,10 +858,7 @@ const PostFlowForm = () => {
 
                         <div>
                           {sectionLabel("External Link")}
-                          <div>
-                            {label("External Link", false)}
-                            <input className={fieldCls("externalLink")} placeholder="External link" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} disabled={loading} />
-                          </div>
+                          {renderExternalLinkDropdown("youtube", externalLink, setExternalLink, "externalLink")}
                         </div>
 
                         <div>
