@@ -316,6 +316,7 @@ const PostFlowForm = () => {
     setPassword(""); setShowPassword(false);
     setBlogMediaSource("upload"); setBlogMediaUrl(""); setBlogMediaFile(null); setBlogMediaType("text_only");
     setYoutubeMediaSource("upload"); setYoutubeMediaUrl(""); setYoutubeMediaFile(null); setYoutubeMediaType("text_only");
+    setAddingNewLink(null); setNewLinkValue("");
     setErrors({});
   };
 
