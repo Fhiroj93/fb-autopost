@@ -746,10 +746,7 @@ const PostFlowForm = () => {
                         )}
                         <div>
                           {sectionLabel("External Link")}
-                          <div>
-                            {label("External Link", false)}
-                            <input className={fieldCls("manualExternalLink")} placeholder="External link" value={manualExternalLink} onChange={(e) => setManualExternalLink(e.target.value)} disabled={loading} />
-                          </div>
+                          {renderExternalLinkDropdown("manual", manualExternalLink, setManualExternalLink, "manualExternalLink")}
                         </div>
 
                         <div>
@@ -819,10 +816,7 @@ const PostFlowForm = () => {
 
                         <div>
                           {sectionLabel("External Link")}
-                          <div>
-                            {label("External Link", false)}
-                            <input className={fieldCls("blogExternalLink")} placeholder="External link" value={blogExternalLink} onChange={(e) => setBlogExternalLink(e.target.value)} disabled={loading} />
-                          </div>
+                          {renderExternalLinkDropdown("blog", blogExternalLink, setBlogExternalLink, "blogExternalLink")}
                         </div>
                       </>
                     )}
@@ -863,10 +857,7 @@ const PostFlowForm = () => {
 
                         <div>
                           {sectionLabel("External Link")}
-                          <div>
-                            {label("External Link", false)}
-                            <input className={fieldCls("externalLink")} placeholder="External link" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} disabled={loading} />
-                          </div>
+                          {renderExternalLinkDropdown("youtube", externalLink, setExternalLink, "externalLink")}
                         </div>
 
                         <div>
