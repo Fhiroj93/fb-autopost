@@ -435,6 +435,81 @@ const PostFlowForm = () => {
     </label>
   );
 
+  const addNewLink = (section: "manual" | "blog" | "youtube") => {
+    const trimmed = newLinkValue.trim();
+    if (!trimmed) return;
+    if (!linkOptions.find((o) => o.value === trimmed)) {
+      setLinkOptions((prev) => [...prev, { label: `🔗 ${trimmed}`, value: trimmed }]);
+    }
+    if (section === "manual") setManualExternalLink(trimmed);
+    else if (section === "blog") setBlogExternalLink(trimmed);
+    else setExternalLink(trimmed);
+    setNewLinkValue("");
+    setAddingNewLink(null);
+  };
+
+  const renderExternalLinkDropdown = (
+    section: "manual" | "blog" | "youtube",
+    value: string,
+    setValue: (v: string) => void,
+    errorKey: string
+  ) => (
+    <div>
+      {label("External Link", false)}
+      {addingNewLink === section ? (
+        <div className="flex gap-2">
+          <input
+            className="input-field flex-1"
+            placeholder="https://example.com/new-link"
+            value={newLinkValue}
+            onChange={(e) => setNewLinkValue(e.target.value)}
+            disabled={loading}
+            autoFocus
+          />
+          <button
+            type="button"
+            onClick={() => addNewLink(section)}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary/15 border border-primary text-primary hover:bg-primary/25 transition-all"
+            disabled={loading}
+          >
+            ✓ Add
+          </button>
+          <button
+            type="button"
+            onClick={() => { setAddingNewLink(null); setNewLinkValue(""); }}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-card border border-border/20 text-muted-foreground hover:border-primary/40 transition-all"
+            disabled={loading}
+          >
+            ✕
+          </button>
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          <select
+            className={cn("input-field flex-1", errors[errorKey] && "invalid")}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            disabled={loading}
+          >
+            <option value="">No external link</option>
+            {linkOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => setAddingNewLink(section)}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary/15 border border-primary text-primary hover:bg-primary/25 transition-all whitespace-nowrap"
+            disabled={loading}
+          >
+            ＋ New
+          </button>
+        </div>
+      )}
+      {renderError(errorKey)}
+    </div>
+  );
+
   const charCounter = (val: string, max: number) => (
     <p className="text-xs text-right mt-1" style={{ color: "hsl(220, 14%, 50%)" }}>{val.length} / {max}</p>
   );
